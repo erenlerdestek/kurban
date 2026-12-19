@@ -47,6 +47,18 @@
         .col-header {
             background: linear-gradient(180deg, var(--p-primary), var(--p-primary-dark));
             border: 1px solid var(--p-accent);
+            white-space: normal !important;
+            overflow-wrap: anywhere;
+            word-break: normal;
+            line-height: 1.2;
+            min-width: 0;
+            height: 3.4rem;
+            min-height: 3.4rem;
+            padding: .35rem .2rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .cell-box {
             border: 1px solid var(--p-cell-border);
@@ -106,11 +118,11 @@
             .corner-ornament { width: 38px; height: 38px; opacity: .7; }
             #displayOrg { font-size: 1.05rem !important; overflow-wrap: anywhere; }
             #displayIban { font-size: .78rem !important; overflow-wrap: anywhere; }
-            #posterContainer:not(.poster-export-mode) #posterGrid { min-width: 0 !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .4rem !important; }
+            #posterContainer:not(.poster-export-mode) #posterGrid { min-width: 680px !important; gap: .4rem !important; }
             .poster-col-wrap { min-width: 0; }
             .poster-col-wrap .cell-box { min-height: 34px; height: auto; padding: .35rem .25rem; font-size: 11px; }
-            .poster-col-wrap .col-header { min-height: 30px; height: auto; padding: .35rem .15rem; }
-            .grid-scroll-container { overflow-x: visible; }
+            .poster-col-wrap .col-header { min-height: 3.4rem; height: 3.4rem; padding: .3rem .15rem; white-space: normal !important; overflow-wrap: anywhere; line-height: 1.2; }
+            .grid-scroll-container { overflow-x: auto; }
             #adminPanelModal { padding: .35rem !important; align-items: stretch; }
             #adminPanelModal > div { width: 100%; max-height: 98dvh; border-radius: 1rem; }
             #adminPanelModal .mobile-tabs { padding-left: .5rem; padding-right: .5rem; }
@@ -156,15 +168,16 @@
     <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
         <div class="header-inner max-w-7xl mx-auto px-3 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="mobile-brand flex items-center gap-3">
-                <span class="w-11 h-11 shrink-0 rounded-xl bg-emerald-900 text-amber-300 flex items-center justify-center shadow-sm">
-                    <svg viewBox="0 0 48 48" class="w-8 h-8" aria-hidden="true">
+                <span id="appLogoWrap" class="w-11 h-11 shrink-0 rounded-xl bg-emerald-900 text-amber-300 flex items-center justify-center shadow-sm overflow-hidden">
+                    <svg id="defaultAppLogo" viewBox="0 0 48 48" class="w-8 h-8" aria-hidden="true">
                         <path d="M24 5a15 15 0 1 0 15 15A13 13 0 1 1 24 5Z" fill="currentColor"/>
                         <path d="M12 34c4-5 8-7 12-7s8 2 12 7" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
                         <circle cx="24" cy="22" r="3" fill="#f8fafc"/>
                     </svg>
+                    <img id="appLogoImage" alt="Uygulama logosu" class="hidden w-full h-full object-contain bg-white">
                 </span>
                 <div class="min-w-0">
-                    <h1 class="text-lg sm:text-xl font-extrabold text-emerald-950 leading-tight">Kurban Takip</h1>
+                    <h1 id="appName" class="text-lg sm:text-xl font-extrabold text-emerald-950 leading-tight">Kurban Takip</h1>
                     <p id="supabaseStatus" class="text-[11px] text-slate-500 leading-tight">Kurban Organizasyon Yönetimi</p>
                 </div>
             </div>
@@ -220,11 +233,11 @@
 
                 <!-- Fiyat Hapları -->
                 <div class="flex flex-wrap items-center justify-center gap-3 mt-3">
-                    <div class="price-pill rounded-full px-5 py-2 flex items-center gap-2.5 shadow-sm">
+                    <div id="pricePayWrap" class="price-pill rounded-full px-5 py-2 flex items-center gap-2.5 shadow-sm">
                         <span class="text-xs opacity-90">1 Pay Bedeli</span>
                         <span id="displayPayPrice" class="font-bold text-sm sm:text-base">1.000 TL</span>
                     </div>
-                    <div class="price-pill rounded-full px-5 py-2 flex items-center gap-2.5 shadow-sm">
+                    <div id="priceHisseWrap" class="price-pill rounded-full px-5 py-2 flex items-center gap-2.5 shadow-sm">
                         <span class="text-xs opacity-90">1 Hisse Bedeli</span>
                         <span id="displayHissePrice" class="font-bold text-sm sm:text-base">18.000 TL</span>
                     </div>
@@ -413,6 +426,23 @@
                         </div>
                     </div>
 
+                    <div class="border border-emerald-100 bg-emerald-50/50 rounded-xl p-3 space-y-3">
+                        <h4 class="font-bold text-sm text-slate-800">Program Kimliği</h4>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Program Başlığı</label>
+                            <input id="setAppName" type="text" maxlength="60" placeholder="Örn: Kurban Takip" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Program Logosu</label>
+                            <input id="setLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="previewAppLogoFile(this)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                            <p class="text-[11px] text-slate-500 mt-1">PNG, JPG, WEBP veya SVG. Logo otomatik küçültülerek kaydedilir.</p>
+                            <div class="flex items-center gap-3 mt-2">
+                                <img id="setLogoPreview" alt="Logo önizleme" class="hidden w-14 h-14 object-contain rounded-lg border border-slate-200 bg-white p-1">
+                                <button type="button" onclick="removeAppLogo()" class="px-3 py-2 rounded-lg border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50">Varsayılan logoya dön</button>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Üst Güzel Söz</label>
@@ -446,6 +476,17 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">1 Hisse Bedeli (TL)</label>
                             <input id="setHissePrice" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
                         </div>
+                    </div>
+                    <div class="border border-slate-200 rounded-xl p-3 mt-3 space-y-2">
+                        <h4 class="font-bold text-sm text-slate-800">Fiyat Kutucuklarının Görünürlüğü</h4>
+                        <label class="flex items-center gap-2 text-sm text-slate-700">
+                            <input id="setShowPayPrice" type="checkbox" class="w-4 h-4 accent-emerald-700">
+                            1 Pay Bedeli kutucuğunu göster
+                        </label>
+                        <label class="flex items-center gap-2 text-sm text-slate-700">
+                            <input id="setShowHissePrice" type="checkbox" class="w-4 h-4 accent-emerald-700">
+                            1 Hisse Bedeli kutucuğunu göster
+                        </label>
                     </div>
 
                     <div class="border-t border-slate-200 pt-4">
@@ -540,6 +581,8 @@
         let pendingRequests = [];
         let settings = {
             theme: "theme-zumrut",
+            appName: "Kurban Takip",
+            logoData: "",
             ornament: "orn-1",
             fontFamily: "'Amiri', Georgia, serif",
             topQuote: "Sadaka malı eksiltmez; bilakis bereketlendirir.",
@@ -553,7 +596,9 @@
             colCount: 7,
             rowCount: 18,
             colHeaders: {},
-            showPaidOnPoster: false
+            showPaidOnPoster: false,
+            showPayPrice: true,
+            showHissePrice: true
         };
 
         function showToast(msg) {
@@ -641,6 +686,17 @@
                 poster.style.setProperty("--poster-font", settings.fontFamily || "'Amiri', Georgia, serif");
             }
             const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt("appName", settings.appName || "Kurban Takip");
+            document.title = settings.appName || "Kurban Takip";
+            const logoImg = document.getElementById("appLogoImage");
+            const defaultLogo = document.getElementById("defaultAppLogo");
+            if (logoImg && defaultLogo) {
+                const validLogo = typeof settings.logoData === "string" && /^data:image\/(png|jpeg|webp|svg\+xml);base64,/i.test(settings.logoData);
+                logoImg.classList.toggle("hidden", !validLogo);
+                defaultLogo.classList.toggle("hidden", validLogo);
+                if (validLogo) logoImg.src = settings.logoData;
+                else logoImg.removeAttribute("src");
+            }
             setTxt("displayTopQuote", settings.topQuote || "");
             setTxt("displayBottomQuote", settings.bottomQuote || "");
             setTxt("displayTitle", settings.title || "Regaip Kandili");
@@ -649,6 +705,10 @@
             setTxt("displayIban", settings.iban || "TR65 0020 6000 3401 8734 4100 01");
             setTxt("displayPayPrice", Number(settings.payPrice || 1000).toLocaleString("tr-TR") + " TL");
             setTxt("displayHissePrice", Number(settings.hissePrice || 18000).toLocaleString("tr-TR") + " TL");
+            const payWrap = document.getElementById("pricePayWrap");
+            const hisseWrap = document.getElementById("priceHisseWrap");
+            if (payWrap) payWrap.classList.toggle("hidden", settings.showPayPrice === false);
+            if (hisseWrap) hisseWrap.classList.toggle("hidden", settings.showHissePrice === false);
             renderCornerOrnaments(settings.ornament);
         }
 
@@ -661,11 +721,12 @@
             if (!container) return;
             const cols = Number(settings.colCount) || 7;
             const rows = Number(settings.rowCount) || 18;
-            container.style.gridTemplateColumns = `repeat(${cols}, minmax(92px, 1fr))`;
+            // Sütun genişlikleri eşit ve sabit kalır; uzun başlıklar aşağı doğru satırlara sarılır.
+            container.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
             let html = "";
             for (let c = 1; c <= cols; c++) {
-                html += `<div class="poster-col-wrap flex flex-col gap-1">
-                    <div class="col-header font-poster text-center text-white font-bold rounded-t-lg h-7 flex items-center justify-center text-xs sm:text-sm leading-none">${escapeHTML(getColHeader(c))}</div>`;
+                html += `<div class="poster-col-wrap flex flex-col gap-1 min-w-0">
+                    <div class="col-header font-poster text-center text-white font-bold rounded-t-lg flex items-center justify-center text-xs sm:text-sm">${escapeHTML(getColHeader(c))}</div>`;
                 for (let r = 1; r <= rows; r++) {
                     const key = `${c}-${r}`;
                     const cell = gridData[key];
@@ -694,9 +755,14 @@
             const status = document.getElementById("supabaseStatus");
             if (!db) { if (status) status.textContent = "Supabase istemcisi yüklenemedi"; showToast("Supabase bağlantısı kurulamadı."); return; }
             try {
-                const { data: setRow, error: setErr } = await db.from("kurban_ayarlar").select("ayarlar").eq("id", 1).maybeSingle();
+                const { data: setRow, error: setErr } = await db.from("kurban_ayarlar")
+                    .select("ayarlar,program_basligi,program_logosu")
+                    .eq("id", 1).maybeSingle();
                 if (setErr) throw setErr;
                 if (setRow?.ayarlar) settings = { ...settings, ...setRow.ayarlar };
+                // Ayrı sütunlar doluysa JSONB içindeki eski değerlerin üzerine yaz.
+                if (setRow?.program_basligi) settings.appName = setRow.program_basligi;
+                if (setRow?.program_logosu) settings.logoData = setRow.program_logosu;
                 const { data: publicRows, error: gridErr } = await db.from("kurban_paylari_public").select("hucre_anahtari,hisse_no,hisse_adi,sira_no,ad_soyad,odeme_durumu");
                 if (gridErr) throw gridErr;
                 gridData = {};
@@ -970,6 +1036,15 @@
             const fontSel = document.getElementById("setFont");
             fontSel.innerHTML = POSTER_FONTS.map(f => `<option value="${f.id}">${f.name}</option>`).join("");
             fontSel.value = settings.fontFamily || "'Amiri', Georgia, serif";
+            document.getElementById("setAppName").value = settings.appName || "Kurban Takip";
+            const logoPreview = document.getElementById("setLogoPreview");
+            if (logoPreview) {
+                const validLogo = typeof settings.logoData === "string" && /^data:image\/(png|jpeg|webp|svg\+xml);base64,/i.test(settings.logoData);
+                logoPreview.classList.toggle("hidden", !validLogo);
+                if (validLogo) logoPreview.src = settings.logoData;
+                else logoPreview.removeAttribute("src");
+            }
+            document.getElementById("setLogoFile").value = "";
             document.getElementById("setTopQuote").value = settings.topQuote || "";
             document.getElementById("setBottomQuote").value = settings.bottomQuote || "";
             document.getElementById("setTitle").value = settings.title || "";
@@ -978,6 +1053,8 @@
             document.getElementById("setIban").value = settings.iban || "";
             document.getElementById("setPayPrice").value = settings.payPrice || 1000;
             document.getElementById("setHissePrice").value = settings.hissePrice || 18000;
+            document.getElementById("setShowPayPrice").checked = settings.showPayPrice !== false;
+            document.getElementById("setShowHissePrice").checked = settings.showHissePrice !== false;
             document.getElementById("setColCount").value = settings.colCount || 7;
             document.getElementById("setRowCount").value = settings.rowCount || 18;
             renderColHeaderInputs();
@@ -1000,9 +1077,71 @@
             } catch (error) { dbError(error, "Tema kaydedilemedi."); }
         }
 
+        async function previewAppLogoFile(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            if (!/^image\/(png|jpeg|webp|svg\+xml)$/i.test(file.type)) {
+                input.value = "";
+                return showToast("Lütfen PNG, JPG, WEBP veya SVG görseli seçin.");
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                input.value = "";
+                return showToast("Logo dosyası en fazla 5 MB olabilir.");
+            }
+            try {
+                let dataUrl;
+                if (file.type === "image/svg+xml") {
+                    const svgText = await file.text();
+                    if (/<script| on\w+\s*=|javascript:/i.test(svgText)) throw new Error("SVG dosyasında güvenli olmayan içerik var.");
+                    dataUrl = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgText)));
+                } else {
+                    dataUrl = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            const img = new Image();
+                            img.onload = () => {
+                                const canvas = document.createElement("canvas");
+                                const scale = Math.min(1, 512 / Math.max(img.width, img.height));
+                                canvas.width = Math.max(1, Math.round(img.width * scale));
+                                canvas.height = Math.max(1, Math.round(img.height * scale));
+                                const ctx = canvas.getContext("2d");
+                                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                resolve(canvas.toDataURL("image/png"));
+                            };
+                            img.onerror = reject;
+                            img.src = reader.result;
+                        };
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+                }
+                settings.logoData = dataUrl;
+                const preview = document.getElementById("setLogoPreview");
+                preview.src = dataUrl;
+                preview.classList.remove("hidden");
+                applySettingsToPoster();
+                showToast("Logo önizlemesi hazır. Kalıcı olması için Ayarları Kaydet'e basın.");
+            } catch (error) {
+                console.error(error);
+                input.value = "";
+                showToast(error.message || "Logo okunamadı.");
+            }
+        }
+
+        function removeAppLogo() {
+            settings.logoData = "";
+            const input = document.getElementById("setLogoFile");
+            const preview = document.getElementById("setLogoPreview");
+            if (input) input.value = "";
+            if (preview) { preview.removeAttribute("src"); preview.classList.add("hidden"); }
+            applySettingsToPoster();
+        }
+
         async function saveSettings(e) {
             e.preventDefault();
             try { await requireAdmin();
+            settings.appName = document.getElementById("setAppName").value.trim() || "Kurban Takip";
             settings.ornament = document.getElementById("setOrnament").value;
             settings.fontFamily = document.getElementById("setFont").value;
             settings.topQuote = document.getElementById("setTopQuote").value.trim();
@@ -1013,6 +1152,8 @@
             settings.iban = document.getElementById("setIban").value.trim();
             settings.payPrice = Number(document.getElementById("setPayPrice").value) || 1000;
             settings.hissePrice = Number(document.getElementById("setHissePrice").value) || 18000;
+            settings.showPayPrice = document.getElementById("setShowPayPrice").checked;
+            settings.showHissePrice = document.getElementById("setShowHissePrice").checked;
             settings.colCount = Math.min(15, Math.max(1, Number(document.getElementById("setColCount").value) || 7));
             settings.rowCount = Math.min(50, Math.max(1, Number(document.getElementById("setRowCount").value) || 18));
             settings.colHeaders = {};
@@ -1021,9 +1162,15 @@
             });
             applySettingsToPoster();
             renderGrid();
-            const { error } = await db.from("kurban_ayarlar").upsert({ id: 1, ayarlar: settings, updated_at: new Date().toISOString() }, { onConflict: "id" });
+            const { error } = await db.from("kurban_ayarlar").upsert({
+                id: 1,
+                ayarlar: settings,
+                program_basligi: settings.appName || "Kurban Takip",
+                program_logosu: settings.logoData || null,
+                updated_at: new Date().toISOString()
+            }, { onConflict: "id" });
             if (error) throw error;
-            showToast("Ayarlar buluta kaydedildi.");
+            showToast("Ayarlar, program başlığı ve logo Supabase'e kaydedildi.");
             } catch (error) { dbError(error, "Ayarlar kaydedilemedi."); }
         }
 
