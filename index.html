@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kurban Hisse Yardım</title>
+    <title>KurbanTakip | Kurban Organizasyon Yönetimi</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -75,6 +75,74 @@
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
         }
+
+        /* KurbanTakip: mobil uyumluluk katmanı */
+        html { -webkit-text-size-adjust: 100%; }
+        body { overflow-x: hidden; }
+        button, input, select, textarea { touch-action: manipulation; }
+        input, select, textarea { font-size: 16px; }
+        .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+        #adminPanelModal > div { max-height: 96dvh; }
+        #adminPanelModal .overflow-y-auto { overscroll-behavior: contain; }
+        #posterContainer { width: 100%; }
+        .mobile-action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; width: 100%; }
+        .mobile-action-grid button { min-height: 42px; white-space: normal; }
+        .mobile-brand { min-width: 0; }
+        .mobile-brand h1 { letter-spacing: .04em; }
+        .mobile-tabs { scrollbar-width: thin; }
+        .mobile-tabs button { flex: 0 0 auto; min-height: 42px; }
+        .mobile-form-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .mobile-form-actions button { flex: 1 1 auto; min-height: 42px; }
+        @media (max-width: 640px) {
+            header .header-inner { align-items: flex-start; }
+            header .mobile-brand { width: 100%; }
+            header .header-actions { width: 100%; }
+            main { padding: .625rem !important; }
+            #posterContainer { padding: .85rem !important; border-radius: 1rem !important; }
+            #displayTopQuote { padding-left: .25rem !important; padding-right: .25rem !important; }
+            #displayTitle { font-size: clamp(1.45rem, 7vw, 2rem) !important; line-height: 1.2; overflow-wrap: anywhere; }
+            #displaySubtitle { white-space: normal; line-height: 1.3 !important; }
+            .poster-banner { max-width: 100%; }
+            .corner-ornament { width: 38px; height: 38px; opacity: .7; }
+            #displayOrg { font-size: 1.05rem !important; overflow-wrap: anywhere; }
+            #displayIban { font-size: .78rem !important; overflow-wrap: anywhere; }
+            #posterContainer:not(.poster-export-mode) #posterGrid { min-width: 0 !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .4rem !important; }
+            .poster-col-wrap { min-width: 0; }
+            .poster-col-wrap .cell-box { min-height: 34px; height: auto; padding: .35rem .25rem; font-size: 11px; }
+            .poster-col-wrap .col-header { min-height: 30px; height: auto; padding: .35rem .15rem; }
+            .grid-scroll-container { overflow-x: visible; }
+            #adminPanelModal { padding: .35rem !important; align-items: stretch; }
+            #adminPanelModal > div { width: 100%; max-height: 98dvh; border-radius: 1rem; }
+            #adminPanelModal .mobile-tabs { padding-left: .5rem; padding-right: .5rem; }
+            #adminPanelModal .mobile-tabs button { padding: .65rem .75rem; font-size: .75rem; }
+            #tabTracking > div:first-child { align-items: stretch; }
+            #trackSearch { width: 100%; min-width: 0; min-height: 42px; }
+            #trackFilter { min-height: 42px; flex: 1 1 45%; }
+            #tabTracking table, #tabTracking tbody, #tabTracking tr, #tabTracking td { display: block; width: 100%; }
+            #tabTracking thead { display: none; }
+            #tabTracking tbody { display: grid; gap: .65rem; }
+            #tabTracking tbody tr { border: 1px solid #e2e8f0; border-radius: .85rem; padding: .45rem .7rem; background: #fff; }
+            #tabTracking tbody td { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; padding: .45rem 0; text-align: right; border-bottom: 1px solid #f1f5f9; overflow-wrap: anywhere; }
+            #tabTracking tbody td:last-child { border-bottom: 0; }
+            #tabTracking tbody td::before { content: attr(data-label); color: #64748b; font-weight: 700; text-align: left; flex: 0 0 34%; }
+            #tabTracking tbody td[colspan] { display: block; text-align: center; }
+            #tabTracking tbody td[colspan]::before { content: none; }
+            #tabSettings { padding-bottom: 1rem; }
+            #tabSettings input, #tabSettings select, #tabSettings button { min-height: 42px; }
+            #publicAddModal, #adminLoginModal, #cellEditModal { align-items: flex-end; padding: .5rem; }
+            #publicAddModal > div, #adminLoginModal > div, #cellEditModal > div { width: 100%; max-height: 92dvh; overflow-y: auto; border-radius: 1.25rem; }
+            #publicAddModal form, #adminLoginModal form, #cellEditModal form { padding: 1rem; }
+            #toast { width: calc(100% - 2rem); text-align: center; bottom: calc(.75rem + env(safe-area-inset-bottom)); }
+        }
+        @media (min-width: 641px) {
+            .mobile-action-grid { display: flex; width: auto; flex-wrap: wrap; }
+        }
+        .poster-export-mode .grid-scroll-container { overflow: visible !important; }
+        .poster-export-mode #posterGrid { min-width: 680px !important; }
+        @media print {
+            .mobile-action-grid { display: none !important; }
+        }
+
         @media print {
             body { background: #ffffff; }
             .no-print { display: none !important; }
@@ -84,30 +152,34 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- ÜST ARAÇ ÇUBUĞU -->
+    <!-- KURBANTAKİP ÜST ARAÇ ÇUBUĞU -->
     <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-        <div class="max-w-7xl mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-                <span class="w-8 h-8 rounded-lg bg-emerald-800 text-amber-300 flex items-center justify-center font-bold text-sm">K</span>
-                <div>
-                    <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">Kurban Hisse Programı</h1>
-                    <p id="supabaseStatus" class="text-[11px] text-slate-500 leading-tight">Yerel Mod (Tarayıcı Kaydı)</p>
+        <div class="header-inner max-w-7xl mx-auto px-3 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="mobile-brand flex items-center gap-3">
+                <span class="w-11 h-11 shrink-0 rounded-xl bg-emerald-900 text-amber-300 flex items-center justify-center shadow-sm">
+                    <svg viewBox="0 0 48 48" class="w-8 h-8" aria-hidden="true">
+                        <path d="M24 5a15 15 0 1 0 15 15A13 13 0 1 1 24 5Z" fill="currentColor"/>
+                        <path d="M12 34c4-5 8-7 12-7s8 2 12 7" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="24" cy="22" r="3" fill="#f8fafc"/>
+                    </svg>
+                </span>
+                <div class="min-w-0">
+                    <h1 class="text-lg sm:text-xl font-extrabold text-emerald-950 leading-tight">KURBANTAKİP</h1>
+                    <p id="supabaseStatus" class="text-[11px] text-slate-500 leading-tight">Kurban Organizasyon Yönetimi</p>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <button type="button" onclick="openPublicAddModal()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm">+ Kurban Payı Yazıl</button>
-                <button type="button" onclick="downloadPosterJPG()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">JPG İndir</button>
-                <button type="button" onclick="sharePoster()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">Paylaş</button>
-                <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm">Yazdır</button>
-
-                <!-- Yönetici Butonları -->
-                <button id="btnAdminLogin" type="button" onclick="openAdminLoginModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition">Yönetici Girişi</button>
+            <div class="header-actions mobile-action-grid items-center">
+                <button type="button" onclick="openPublicAddModal()" class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm">+ Kurban Payı Yazıl</button>
+                <button type="button" onclick="downloadPosterJPG()" class="px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">JPG İndir</button>
+                <button type="button" onclick="sharePoster()" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">Paylaş</button>
+                <button type="button" onclick="window.print()" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm">Yazdır</button>
+                <button id="btnAdminLogin" type="button" onclick="openAdminLoginModal()" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition">Yönetici Girişi</button>
                 <div id="adminControls" class="hidden flex items-center gap-1.5">
-                    <button type="button" onclick="openAdminPanel('pending')" class="relative px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-semibold transition">
+                    <button type="button" onclick="openAdminPanel('pending')" class="relative px-3 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-semibold transition">
                         Yönetici Paneli
                         <span id="pendingBadge" class="hidden absolute -top-2 -right-2 bg-rose-600 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
                     </button>
-                    <button type="button" onclick="logoutAdmin()" class="px-2.5 py-1.5 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs sm:text-sm font-semibold transition">Çıkış</button>
+                    <button type="button" onclick="logoutAdmin()" class="px-3 py-2 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs sm:text-sm font-semibold transition">Çıkış</button>
                 </div>
             </div>
         </div>
@@ -222,7 +294,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Yönetici Şifresi</label>
-                    <input id="adminPasswordInput" type="password" required autocomplete="current-password" placeholder="Yönetici Şifresi" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    <input id="adminPasswordInput" type="password" required autocomplete="current-password" placeholder="Supabase yönetici şifresi" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
                 </div>
                 <div class="flex justify-end gap-2">
                     <button type="button" onclick="closeModal('adminLoginModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700">İptal</button>
@@ -277,7 +349,7 @@
                 <button type="button" onclick="closeModal('adminPanelModal')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
             </div>
             <!-- Sekmeler -->
-            <div class="flex border-b border-slate-200 bg-slate-50 px-3 pt-2 gap-1 overflow-x-auto">
+            <div class="mobile-tabs flex border-b border-slate-200 bg-slate-50 px-3 pt-2 gap-1 overflow-x-auto">
                 <button type="button" id="tabBtnPending" onclick="switchAdminTab('pending')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 border-indigo-700 text-indigo-700 bg-white">Bekleyen Onaylar (<span id="pendingCountTab">0</span>)</button>
                 <button type="button" id="tabBtnTracking" onclick="switchAdminTab('tracking')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900">Tahsilat Takibi</button>
                 <button type="button" id="tabBtnSettings" onclick="switchAdminTab('settings')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900">Şablonlar & Ayarlar</button>
@@ -840,17 +912,17 @@
                     const text = `${cell.name} ${cell.phone || ""} ${cell.ref || ""}`.toLowerCase();
                     if (q && !text.includes(q)) continue;
                     rows.push(`<tr>
-                        <td class="p-2.5 font-semibold">${escapeHTML(getColHeader(c))}</td>
-                        <td class="p-2.5">${r}</td>
-                        <td class="p-2.5 font-semibold">${escapeHTML(cell.name)}</td>
-                        <td class="p-2.5">${escapeHTML(cell.phone || "-")}</td>
-                        <td class="p-2.5">${escapeHTML(cell.ref || "-")}</td>
-                        <td class="p-2.5">
+                        <td class="p-2.5 font-semibold" data-label="Hisse">${escapeHTML(getColHeader(c))}</td>
+                        <td class="p-2.5" data-label="Sıra">${r}</td>
+                        <td class="p-2.5 font-semibold" data-label="Ad Soyad">${escapeHTML(cell.name)}</td>
+                        <td class="p-2.5" data-label="Telefon">${escapeHTML(cell.phone || "-")}</td>
+                        <td class="p-2.5" data-label="Referans">${escapeHTML(cell.ref || "-")}</td>
+                        <td class="p-2.5" data-label="Ödeme Durumu">
                             <button type="button" onclick="togglePaid(${c},${r})" class="px-2 py-0.5 rounded-full text-xs font-bold ${cell.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
                                 ${cell.paid ? "Ödendi" : "Bekliyor"}
                             </button>
                         </td>
-                        <td class="p-2.5 text-right">
+                        <td class="p-2.5 text-right" data-label="İşlem">
                             <button type="button" onclick="openCellEditModal(${c},${r})" class="text-indigo-700 hover:underline font-semibold text-xs">Düzenle</button>
                         </td>
                     </tr>`);
@@ -986,6 +1058,7 @@
                 onclone: (doc) => {
                     const clonedPoster = doc.getElementById("posterContainer");
                     if (clonedPoster) {
+                        clonedPoster.classList.add("poster-export-mode");
                         clonedPoster.style.width = "1080px";
                         clonedPoster.style.maxWidth = "none";
                         clonedPoster.style.boxShadow = "none";
