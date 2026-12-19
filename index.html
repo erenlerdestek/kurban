@@ -1374,7 +1374,6 @@
                 showToast(e?.message || "Paylaşım tamamlanamadı.");
             }
         }
-
         window.addEventListener("DOMContentLoaded", async () => {
             applySettingsToPoster(); renderGrid();
             if (db) db.auth.onAuthStateChange((_event, _session) => { setTimeout(() => loadState(), 0); });
