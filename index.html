@@ -707,7 +707,7 @@
                 if (isAdmin) await loadAdminData();
                 updateAdminButtons();
                 applySettingsToPoster(); renderGrid(); updatePendingBadges();
-                if (status) { status.textContent = "Bağlantısı aktif · Çevrimiçi"; status.className = "text-[11px] text-emerald-700 font-semibold leading-tight"; }
+                if (status) { status.textContent = "Bağlantı aktif · Çevrimiçi"; status.className = "text-[11px] text-emerald-700 font-semibold leading-tight"; }
             } catch (error) {
                 if (status) { status.textContent = "Supabase bağlantı/izin hatası"; status.className = "text-[11px] text-rose-700 font-semibold leading-tight"; }
                 dbError(error, "Veriler yüklenemedi. SQL kurulumunu ve RLS izinlerini kontrol edin.");
