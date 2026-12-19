@@ -6,6 +6,7 @@
     <title>Kurban Hisse Yardım</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Crimson+Pro:wght@400;700&family=Dancing+Script:wght@600;700&family=EB+Garamond:wght@400;700&family=Great+Vibes&family=Inter:wght@400;600;700&family=Lato:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Lora:ital,wght@0,400;0,700;1,400&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600;700&family=Noto+Serif:wght@400;700&family=Oswald:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;600;700&family=Raleway:wght@400;600;700&family=Roboto+Slab:wght@400;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
@@ -216,8 +217,12 @@
             </div>
             <form onsubmit="submitAdminLogin(event)" class="p-5 space-y-3">
                 <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Yönetici E-posta</label>
+                    <input id="adminEmailInput" type="email" required autocomplete="username" placeholder="yonetici@ornek.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Yönetici Şifresi</label>
-                    <input id="adminPasswordInput" type="password" required placeholder="Varsayılan: 1234" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    <input id="adminPasswordInput" type="password" required autocomplete="current-password" placeholder="Supabase yönetici şifresi" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
                 </div>
                 <div class="flex justify-end gap-2">
                     <button type="button" onclick="closeModal('adminLoginModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700">İptal</button>
@@ -399,8 +404,12 @@
         // ============================================================
         // SUPABASE AYARLARI (Koddan doğrudan düzenleyebilirsiniz)
         // ============================================================
-        const SUPABASE_URL = "https://xuejzwtprlelubjijdfg.supabase.co";      // Örn: https://xxxx.supabase.co
-        const SUPABASE_ANON_KEY = "sb_publishable_tN8LFfrSIasNevrcNXvijw_ElPo6UI5"; // Supabase anon public key
+        const SUPABASE_URL = "https://xuejzwtprlelubjijdfg.supabase.co";
+        // Publishable/anon anahtarı tarayıcıda kullanılabilir. Secret/service_role anahtarını ASLA buraya koymayın.
+        const SUPABASE_ANON_KEY = "sb_publishable_tN8LFfrSIasNevrcNXvijw_ElPo6UI5";
+        const db = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
 
         // 10 Tasarım Şablonu
         const THEMES = [
@@ -484,6 +493,30 @@
             window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2600);
         }
 
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>\"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;", "'":"&#39;"}[ch]));
+        }
+        function dbError(error, fallback = "Veritabanı işlemi başarısız.") {
+            console.error(error); showToast(error?.message || fallback);
+        }
+        async function isCurrentUserAdmin() {
+            if (!db) return false;
+            const { data: { user } } = await db.auth.getUser();
+            if (!user) return false;
+            const { data, error } = await db.from("kurban_adminleri").select("user_id").eq("user_id", user.id).maybeSingle();
+            if (error) throw error;
+            return !!data;
+        }
+        async function requireAdmin() {
+            if (!isAdmin || !(await isCurrentUserAdmin())) {
+                isAdmin = false; updateAdminButtons(); throw new Error("Bu işlem için yönetici yetkisi gerekiyor.");
+            }
+        }
+        function updateAdminButtons() {
+            document.getElementById("btnAdminLogin")?.classList.toggle("hidden", isAdmin);
+            document.getElementById("adminControls")?.classList.toggle("hidden", !isAdmin);
+        }
+
         function closeModal(id) {
             const el = document.getElementById(id);
             if (el) el.classList.add("hidden");
@@ -560,7 +593,7 @@
             let html = "";
             for (let c = 1; c <= cols; c++) {
                 html += `<div class="poster-col-wrap flex flex-col gap-1">
-                    <div class="col-header font-poster text-center text-white font-bold rounded-t-lg h-7 flex items-center justify-center text-xs sm:text-sm leading-none">${getColHeader(c)}</div>`;
+                    <div class="col-header font-poster text-center text-white font-bold rounded-t-lg h-7 flex items-center justify-center text-xs sm:text-sm leading-none">${escapeHTML(getColHeader(c))}</div>`;
                 for (let r = 1; r <= rows; r++) {
                     const key = `${c}-${r}`;
                     const cell = gridData[key];
@@ -569,7 +602,7 @@
                     const checkMark = (cell && cell.paid && settings.showPaidOnPoster) ? `<span class="text-emerald-600 ml-1 text-[10px]">✓</span>` : "";
                     html += `<button type="button" onclick="handleCellClick(${c}, ${r})"
                         class="cell-box w-full h-7 rounded-full flex items-center justify-center px-1.5 text-[10px] sm:text-xs font-semibold text-slate-800 hover:brightness-95 transition leading-none ${paidClass}">
-                        <span class="truncate">${name}</span>${checkMark}
+                        <span class="truncate">${escapeHTML(name)}</span>${checkMark}
                     </button>`;
                 }
                 html += `</div>`;
@@ -585,34 +618,41 @@
             }
         }
 
-        function saveState() {
+        async function loadState() {
+            const status = document.getElementById("supabaseStatus");
+            if (!db) { if (status) status.textContent = "Supabase istemcisi yüklenemedi"; showToast("Supabase bağlantısı kurulamadı."); return; }
             try {
-                localStorage.setItem("kurban_settings_v3", JSON.stringify(settings));
-                localStorage.setItem("kurban_grid_v3", JSON.stringify(gridData));
-                localStorage.setItem("kurban_pending_v3", JSON.stringify(pendingRequests));
-                updatePendingBadges();
-            } catch (e) { console.error(e); }
+                const { data: setRow, error: setErr } = await db.from("kurban_ayarlar").select("ayarlar").eq("id", 1).maybeSingle();
+                if (setErr) throw setErr;
+                if (setRow?.ayarlar) settings = { ...settings, ...setRow.ayarlar };
+                const { data: publicRows, error: gridErr } = await db.from("kurban_paylari_public").select("hucre_anahtari,hisse_no,hisse_adi,sira_no,ad_soyad,odeme_durumu");
+                if (gridErr) throw gridErr;
+                gridData = {};
+                (publicRows || []).forEach(row => { gridData[row.hucre_anahtari] = { name: row.ad_soyad, paid: !!row.odeme_durumu }; });
+                pendingRequests = [];
+                const { data: { user } } = await db.auth.getUser();
+                isAdmin = !!user && await isCurrentUserAdmin();
+                if (isAdmin) await loadAdminData();
+                updateAdminButtons();
+                applySettingsToPoster(); renderGrid(); updatePendingBadges();
+                if (status) { status.textContent = "Supabase bağlantısı aktif · Çevrimiçi"; status.className = "text-[11px] text-emerald-700 font-semibold leading-tight"; }
+            } catch (error) {
+                if (status) { status.textContent = "Supabase bağlantı/izin hatası"; status.className = "text-[11px] text-rose-700 font-semibold leading-tight"; }
+                dbError(error, "Veriler yüklenemedi. SQL kurulumunu ve RLS izinlerini kontrol edin.");
+            }
         }
 
-        function loadState() {
-            try {
-                const s = localStorage.getItem("kurban_settings_v3");
-                if (s) settings = { ...settings, ...JSON.parse(s) };
-                const g = localStorage.getItem("kurban_grid_v3");
-                if (g) {
-                    gridData = JSON.parse(g);
-                } else {
-                    gridData = {};
-                }
-                const p = localStorage.getItem("kurban_pending_v3");
-                if (p) pendingRequests = JSON.parse(p);
-            } catch (e) { console.error(e); }
-            updatePendingBadges();
-            const status = document.getElementById("supabaseStatus");
-            if (status && SUPABASE_URL && SUPABASE_ANON_KEY) {
-                status.textContent = "Supabase Bağlantısı Aktif";
-                status.className = "text-[11px] text-emerald-700 font-semibold leading-tight";
-            }
+        async function loadAdminData() {
+            await requireAdmin();
+            const [{ data: rows, error: rowsErr }, { data: requests, error: reqErr }] = await Promise.all([
+                db.from("kurban_paylari").select("hucre_anahtari,hisse_no,hisse_adi,sira_no,ad_soyad,telefon,referans_adi,odeme_durumu"),
+                db.from("kurban_basvurular").select("id,hisse_no,pay_adedi,ad_soyad,telefon,referans_adi,created_at").eq("durum", "bekliyor").order("created_at", { ascending: true })
+            ]);
+            if (rowsErr) throw rowsErr; if (reqErr) throw reqErr;
+            gridData = {};
+            (rows || []).forEach(row => { gridData[row.hucre_anahtari] = { name: row.ad_soyad, phone: row.telefon || "", ref: row.referans_adi || "", paid: !!row.odeme_durumu }; });
+            pendingRequests = (requests || []).map(r => ({ id: r.id, col: r.hisse_no, count: r.pay_adedi, name: r.ad_soyad, phone: r.telefon || "", ref: r.referans_adi || "", createdAt: new Date(r.created_at).toLocaleString("tr-TR") }));
+            renderGrid(); updatePendingBadges();
         }
 
         function updatePendingBadges() {
@@ -635,22 +675,22 @@
             document.getElementById("publicAddModal").classList.remove("hidden");
         }
 
-        function submitPublicAdd(e) {
+        async function submitPublicAdd(e) {
             e.preventDefault();
+            if (!db) return showToast("Veritabanı bağlantısı yok.");
             const req = {
-                id: Date.now(),
-                col: Number(document.getElementById("pubCol").value),
-                count: Number(document.getElementById("pubCount").value) || 1,
-                name: document.getElementById("pubName").value.trim(),
-                phone: document.getElementById("pubPhone").value.trim(),
-                ref: document.getElementById("pubRef").value.trim(),
-                createdAt: new Date().toLocaleString("tr-TR")
+                hisse_no: Number(document.getElementById("pubCol").value),
+                pay_adedi: Number(document.getElementById("pubCount").value) || 1,
+                ad_soyad: document.getElementById("pubName").value.trim(),
+                telefon: document.getElementById("pubPhone").value.trim(),
+                referans_adi: document.getElementById("pubRef").value.trim()
             };
-            pendingRequests.push(req);
-            saveState();
-            e.target.reset();
-            closeModal("publicAddModal");
-            showToast("Kaydınız yönetici onayına gönderildi.");
+            if (!req.ad_soyad) return showToast("Ad soyad zorunludur.");
+            try {
+                const { error } = await db.from("kurban_basvurular").insert(req);
+                if (error) throw error;
+                e.target.reset(); closeModal("publicAddModal"); showToast("Başvurunuz yönetici onayına gönderildi.");
+            } catch (error) { dbError(error, "Başvuru gönderilemedi."); }
         }
 
         // YÖNETİCİ GİRİŞİ
@@ -659,27 +699,24 @@
             document.getElementById("adminPasswordInput").focus();
         }
 
-        function submitAdminLogin(e) {
+        async function submitAdminLogin(e) {
             e.preventDefault();
-            const pw = document.getElementById("adminPasswordInput").value;
-            if (pw === "1234") {
-                isAdmin = true;
-                document.getElementById("btnAdminLogin").classList.add("hidden");
-                document.getElementById("adminControls").classList.remove("hidden");
-                closeModal("adminLoginModal");
-                e.target.reset();
-                showToast("Yönetici girişi başarılı.");
-            } else {
-                showToast("Hatalı şifre!");
-            }
+            if (!db) return showToast("Supabase bağlantısı yok.");
+            const email = document.getElementById("adminEmailInput").value.trim();
+            const password = document.getElementById("adminPasswordInput").value;
+            try {
+                const { error } = await db.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                if (!(await isCurrentUserAdmin())) { await db.auth.signOut(); throw new Error("Bu hesap yönetici olarak yetkilendirilmemiş."); }
+                isAdmin = true; updateAdminButtons(); closeModal("adminLoginModal"); e.target.reset();
+                await loadAdminData(); applySettingsToPoster(); renderGrid(); showToast("Yönetici girişi başarılı.");
+            } catch (error) { dbError(error, "Giriş yapılamadı."); }
         }
 
-        function logoutAdmin() {
-            isAdmin = false;
-            document.getElementById("btnAdminLogin").classList.remove("hidden");
-            document.getElementById("adminControls").classList.add("hidden");
-            closeModal("adminPanelModal");
-            showToast("Yönetici çıkışı yapıldı.");
+        async function logoutAdmin() {
+            try { if (db) await db.auth.signOut(); } catch (error) { console.error(error); }
+            isAdmin = false; pendingRequests = []; updateAdminButtons(); closeModal("adminPanelModal");
+            await loadState(); showToast("Yönetici çıkışı yapıldı.");
         }
 
         // HÜCRE DÜZENLEME
@@ -695,42 +732,35 @@
             document.getElementById("cellEditModal").classList.remove("hidden");
         }
 
-        function saveCellEdit(e) {
+        async function saveCellEdit(e) {
             e.preventDefault();
-            const col = Number(document.getElementById("editCol").value);
-            const row = Number(document.getElementById("editRow").value);
-            const name = document.getElementById("editName").value.trim();
-            const key = `${col}-${row}`;
-            if (!name) {
-                delete gridData[key];
-            } else {
-                gridData[key] = {
-                    name,
-                    phone: document.getElementById("editPhone").value.trim(),
-                    ref: document.getElementById("editRef").value.trim(),
-                    paid: document.getElementById("editPaid").checked
-                };
-            }
-            saveState();
-            renderGrid();
-            closeModal("cellEditModal");
-            showToast("Hücre güncellendi.");
+            try {
+                await requireAdmin();
+                const col = Number(document.getElementById("editCol").value);
+                const row = Number(document.getElementById("editRow").value);
+                const name = document.getElementById("editName").value.trim();
+                const key = `${col}-${row}`;
+                if (!name) { const { error } = await db.from("kurban_paylari").delete().eq("hucre_anahtari", key); if (error) throw error; delete gridData[key]; }
+                else {
+                    const payload = { hucre_anahtari: key, hisse_no: col, hisse_adi: getColHeader(col), sira_no: row, ad_soyad: name, telefon: document.getElementById("editPhone").value.trim(), referans_adi: document.getElementById("editRef").value.trim(), odeme_durumu: document.getElementById("editPaid").checked };
+                    const { error } = await db.from("kurban_paylari").upsert(payload, { onConflict: "hucre_anahtari" }); if (error) throw error;
+                    gridData[key] = { name, phone: payload.telefon, ref: payload.referans_adi, paid: payload.odeme_durumu };
+                }
+                renderGrid(); closeModal("cellEditModal"); showToast("Hücre güncellendi.");
+            } catch (error) { dbError(error); }
         }
 
-        function deleteCell() {
-            const col = Number(document.getElementById("editCol").value);
-            const row = Number(document.getElementById("editRow").value);
-            delete gridData[`${col}-${row}`];
-            saveState();
-            renderGrid();
-            closeModal("cellEditModal");
-            showToast("Kayıt silindi.");
+        async function deleteCell() {
+            try { await requireAdmin(); const col = Number(document.getElementById("editCol").value); const row = Number(document.getElementById("editRow").value); const key = `${col}-${row}`;
+                const { error } = await db.from("kurban_paylari").delete().eq("hucre_anahtari", key); if (error) throw error;
+                delete gridData[key]; renderGrid(); closeModal("cellEditModal"); showToast("Kayıt silindi.");
+            } catch (error) { dbError(error); }
         }
 
         // YÖNETİCİ PANELİ
-        function openAdminPanel(tab = "pending") {
-            document.getElementById("adminPanelModal").classList.remove("hidden");
-            switchAdminTab(tab);
+        async function openAdminPanel(tab = "pending") {
+            try { await requireAdmin(); await loadAdminData(); document.getElementById("adminPanelModal").classList.remove("hidden"); switchAdminTab(tab); }
+            catch (error) { dbError(error); }
         }
 
         function switchAdminTab(tab) {
@@ -755,8 +785,8 @@
             list.innerHTML = pendingRequests.map(req => `
                 <div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
                     <div class="text-xs sm:text-sm">
-                        <div class="font-bold text-slate-800">${req.name} <span class="text-indigo-700">(${getColHeader(req.col)} · ${req.count} Pay)</span></div>
-                        <div class="text-slate-600">Tel: ${req.phone || "-"} | Referans: ${req.ref || "-"} | ${req.createdAt}</div>
+                        <div class="font-bold text-slate-800">${escapeHTML(req.name)} <span class="text-indigo-700">(${escapeHTML(getColHeader(req.col))} · ${req.count} Pay)</span></div>
+                        <div class="text-slate-600">Tel: ${escapeHTML(req.phone || "-")} | Referans: ${escapeHTML(req.ref || "-")} | ${escapeHTML(req.createdAt)}</div>
                     </div>
                     <div class="flex gap-2">
                         <button type="button" onclick="approveRequest(${req.id})" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Onayla</button>
@@ -766,36 +796,31 @@
             `).join("");
         }
 
-        function approveRequest(id) {
-            const req = pendingRequests.find(r => r.id === id);
-            if (!req) return;
-            const rows = Number(settings.rowCount) || 18;
-            let added = 0;
-            for (let r = 1; r <= rows && added < req.count; r++) {
-                const key = `${req.col}-${r}`;
-                if (!gridData[key]) {
-                    gridData[key] = { name: req.name, phone: req.phone, ref: req.ref, paid: false };
-                    added++;
+        async function approveRequest(id) {
+            try { await requireAdmin(); const req = pendingRequests.find(r => String(r.id) === String(id)); if (!req) return;
+                const rows = Number(settings.rowCount) || 18; let added = 0;
+                for (let r = 1; r <= rows && added < req.count; r++) {
+                    const key = `${req.col}-${r}`; if (gridData[key]) continue;
+                    const payload = { hucre_anahtari: key, hisse_no: req.col, hisse_adi: getColHeader(req.col), sira_no: r, ad_soyad: req.name, telefon: req.phone || "", referans_adi: req.ref || "", odeme_durumu: false };
+                    const { error } = await db.from("kurban_paylari").insert(payload); if (error) { if (error.code === "23505") continue; throw error; }
+                    gridData[key] = { name: req.name, phone: req.phone, ref: req.ref, paid: false }; added++;
                 }
-            }
-            pendingRequests = pendingRequests.filter(r => r.id !== id);
-            saveState();
-            renderGrid();
-            renderPendingList();
-            showToast(`${req.name} için ${added} pay eklendi.`);
+                const { error: updateError } = await db.from("kurban_basvurular").update({ durum: added ? "onaylandi" : "reddedildi" }).eq("id", id); if (updateError) throw updateError;
+                await loadAdminData(); renderGrid(); renderPendingList(); showToast(`${req.name} için ${added} pay eklendi.`);
+            } catch (error) { dbError(error, "Başvuru onaylanamadı."); }
         }
 
-        function rejectRequest(id) {
-            pendingRequests = pendingRequests.filter(r => r.id !== id);
-            saveState();
-            renderPendingList();
-            showToast("Başvuru reddedildi.");
+        async function rejectRequest(id) {
+            try { await requireAdmin(); const { error } = await db.from("kurban_basvurular").update({ durum: "reddedildi" }).eq("id", id); if (error) throw error;
+                await loadAdminData(); renderPendingList(); showToast("Başvuru reddedildi.");
+            } catch (error) { dbError(error, "Başvuru reddedilemedi."); }
         }
 
-        function toggleShowPaidOnPoster(val) {
-            settings.showPaidOnPoster = val;
-            saveState();
-            renderGrid();
+        async function toggleShowPaidOnPoster(val) {
+            try { await requireAdmin(); settings.showPaidOnPoster = val;
+                const { error } = await db.from("kurban_ayarlar").upsert({ id: 1, ayarlar: settings, updated_at: new Date().toISOString() }, { onConflict: "id" });
+                if (error) throw error; renderGrid();
+            } catch (error) { dbError(error, "Görünüm ayarı kaydedilemedi."); }
         }
 
         function renderTrackingTable() {
@@ -815,11 +840,11 @@
                     const text = `${cell.name} ${cell.phone || ""} ${cell.ref || ""}`.toLowerCase();
                     if (q && !text.includes(q)) continue;
                     rows.push(`<tr>
-                        <td class="p-2.5 font-semibold">${getColHeader(c)}</td>
+                        <td class="p-2.5 font-semibold">${escapeHTML(getColHeader(c))}</td>
                         <td class="p-2.5">${r}</td>
-                        <td class="p-2.5 font-semibold">${cell.name}</td>
-                        <td class="p-2.5">${cell.phone || "-"}</td>
-                        <td class="p-2.5">${cell.ref || "-"}</td>
+                        <td class="p-2.5 font-semibold">${escapeHTML(cell.name)}</td>
+                        <td class="p-2.5">${escapeHTML(cell.phone || "-")}</td>
+                        <td class="p-2.5">${escapeHTML(cell.ref || "-")}</td>
                         <td class="p-2.5">
                             <button type="button" onclick="togglePaid(${c},${r})" class="px-2 py-0.5 rounded-full text-xs font-bold ${cell.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
                                 ${cell.paid ? "Ödendi" : "Bekliyor"}
@@ -834,14 +859,11 @@
             tbody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-500">Kayıt bulunamadı.</td></tr>`;
         }
 
-        function togglePaid(c, r) {
-            const key = `${c}-${r}`;
-            if (gridData[key]) {
-                gridData[key].paid = !gridData[key].paid;
-                saveState();
-                renderGrid();
-                renderTrackingTable();
-            }
+        async function togglePaid(c, r) {
+            try { await requireAdmin(); const key = `${c}-${r}`; const cell = gridData[key]; if (!cell) return;
+                const next = !cell.paid; const { error } = await db.from("kurban_paylari").update({ odeme_durumu: next }).eq("hucre_anahtari", key); if (error) throw error;
+                cell.paid = next; renderGrid(); renderTrackingTable();
+            } catch (error) { dbError(error, "Ödeme durumu güncellenemedi."); }
         }
 
         function exportCSV() {
@@ -899,15 +921,16 @@
                 </div>`).join("");
         }
 
-        function selectTheme(id) {
-            settings.theme = id;
-            applySettingsToPoster();
-            fillSettingsForm();
-            saveState();
+        async function selectTheme(id) {
+            try { await requireAdmin(); settings.theme = id;
+                const { error } = await db.from("kurban_ayarlar").upsert({ id: 1, ayarlar: settings, updated_at: new Date().toISOString() }, { onConflict: "id" });
+                if (error) throw error; applySettingsToPoster(); fillSettingsForm();
+            } catch (error) { dbError(error, "Tema kaydedilemedi."); }
         }
 
-        function saveSettings(e) {
+        async function saveSettings(e) {
             e.preventDefault();
+            try { await requireAdmin();
             settings.ornament = document.getElementById("setOrnament").value;
             settings.fontFamily = document.getElementById("setFont").value;
             settings.topQuote = document.getElementById("setTopQuote").value.trim();
@@ -926,8 +949,10 @@
             });
             applySettingsToPoster();
             renderGrid();
-            saveState();
-            showToast("Ayarlar kaydedildi.");
+            const { error } = await db.from("kurban_ayarlar").upsert({ id: 1, ayarlar: settings, updated_at: new Date().toISOString() }, { onConflict: "id" });
+            if (error) throw error;
+            showToast("Ayarlar buluta kaydedildi.");
+            } catch (error) { dbError(error, "Ayarlar kaydedilemedi."); }
         }
 
         function copyText(text, okMsg) {
@@ -945,18 +970,8 @@
         }
 
         function copySupabaseSQL() {
-            const sql = `CREATE TABLE IF NOT EXISTS kurban_paylari (
-  hucre_anahtari TEXT PRIMARY KEY,
-  hisse_no INTEGER NOT NULL,
-  hisse_adi TEXT,
-  sira_no INTEGER NOT NULL,
-  ad_soyad TEXT NOT NULL,
-  telefon TEXT,
-  referans_adi TEXT,
-  odeme_durumu BOOLEAN DEFAULT FALSE,
-  guncelleme_tarihi TIMESTAMPTZ DEFAULT NOW()
-);`;
-            copyText(sql, "Türkçe Supabase SQL kopyalandı.");
+            const sql = "Kurulum SQL dosyasını kullanın: kurban-hisse-supabase.sql";
+            copyText(sql, "Kurulum bilgisi kopyalandı.");
         }
 
         // JPG İNDİRME VE PAYLAŞMA
@@ -1090,10 +1105,25 @@
             }
         }
 
-        window.addEventListener("DOMContentLoaded", () => {
-            loadState();
-            applySettingsToPoster();
-            renderGrid();
+        window.addEventListener("DOMContentLoaded", async () => {
+            applySettingsToPoster(); renderGrid();
+            if (db) db.auth.onAuthStateChange((_event, _session) => { setTimeout(() => loadState(), 0); });
+            await loadState();
+            // Diğer cihazlardaki değişiklikleri açık ekranlara da yansıt.
+            window.setInterval(async () => {
+                if (document.hidden || !db) return;
+                try {
+                    const [{ data: setRow, error: setErr }, { data: rows, error: rowsErr }] = await Promise.all([
+                        db.from("kurban_ayarlar").select("ayarlar").eq("id", 1).maybeSingle(),
+                        db.from("kurban_paylari_public").select("hucre_anahtari,hisse_no,hisse_adi,sira_no,ad_soyad,odeme_durumu")
+                    ]);
+                    if (setErr) throw setErr; if (rowsErr) throw rowsErr;
+                    if (setRow?.ayarlar) settings = { ...settings, ...setRow.ayarlar };
+                    gridData = {}; (rows || []).forEach(row => { gridData[row.hucre_anahtari] = { name: row.ad_soyad, paid: !!row.odeme_durumu }; });
+                    if (isAdmin) await loadAdminData(); else renderGrid();
+                    applySettingsToPoster(); renderGrid();
+                } catch (error) { console.warn("Arka plan senkronizasyonu başarısız:", error); }
+            }, 15000);
         });
     </script>
 </body>
