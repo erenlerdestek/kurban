@@ -51,6 +51,7 @@
             overflow-wrap: anywhere;
             word-break: normal;
             line-height: 1.2;
+            font-size: var(--col-header-font-size, 14px) !important;
             min-width: 0;
             height: 3.4rem;
             min-height: 3.4rem;
@@ -145,6 +146,144 @@
             #publicAddModal > div, #adminLoginModal > div, #cellEditModal > div { width: 100%; max-height: 92dvh; overflow-y: auto; border-radius: 1.25rem; }
             #publicAddModal form, #adminLoginModal form, #cellEditModal form { padding: 1rem; }
             #toast { width: calc(100% - 2rem); text-align: center; bottom: calc(.75rem + env(safe-area-inset-bottom)); }
+        }
+        @media (min-width: 641px) {
+            .mobile-action-grid { display: flex; width: auto; flex-wrap: wrap; }
+        }
+        .poster-export-mode .grid-scroll-container { overflow: visible !important; }
+        .poster-export-mode #posterGrid { min-width: 680px !important; }
+        @media print {
+            .mobile-action-grid { display: none !important; }
+        }
+
+        @media print {
+            body { background: #ffffff; }
+            .no-print { display: none !important; }
+            #posterContainer { box-shadow: none !important; border-width: 2px; margin: 0 !important; max-width: 100% !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- KURBANTAKİP ÜST ARAÇ ÇUBUĞU -->
+    <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="header-inner max-w-7xl mx-auto px-3 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="mobile-brand flex items-center gap-3">
+                <span id="appLogoWrap" class="w-11 h-11 shrink-0 rounded-xl bg-emerald-900 text-amber-300 flex items-center justify-center shadow-sm overflow-hidden">
+                    <svg id="defaultAppLogo" viewBox="0 0 48 48" class="w-8 h-8" aria-hidden="true">
+                        <path d="M24 5a15 15 0 1 0 15 15A13 13 0 1 1 24 5Z" fill="currentColor"/>
+                        <path d="M12 34c4-5 8-7 12-7s8 2 12 7" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="24" cy="22" r="3" fill="#f8fafc"/>
+                    </svg>
+                    <img id="appLogoImage" alt="Uygulama logosu" class="hidden w-full h-full object-contain bg-white">
+                </span>
+                <div class="min-w-0">
+                    <h1 id="appName" class="text-lg sm:text-xl font-extrabold text-emerald-950 leading-tight">Kurban Takip</h1>
+                    <p id="supabaseStatus" class="text-[11px] text-slate-500 leading-tight">Kurban Organizasyon Yönetimi</p>
+                </div>
+            </div>
+            <div class="header-actions mobile-action-grid items-center">
+                <button type="button" onclick="openPublicAddModal()" class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm">+ Kurban Payı Yaz</button>
+                <button type="button" onclick="downloadPosterJPG()" class="px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">JPG İndir</button>
+                <button type="button" onclick="sharePoster()" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">Paylaş</button>
+                <button type="button" onclick="window.print()" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm">Yazdır</button>
+                <button id="btnAdminLogin" type="button" onclick="openAdminLoginModal()" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition">Yönetici Girişi</button>
+                <div id="adminControls" class="hidden flex items-center gap-1.5">
+                    <button type="button" onclick="openAdminPanel('pending')" class="relative px-3 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-semibold transition">
+                        Yönetici Paneli
+                        <span id="pendingBadge" class="hidden absolute -top-2 -right-2 bg-rose-600 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                    <button type="button" onclick="logoutAdmin()" class="px-3 py-2 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs sm:text-sm font-semibold transition">Çıkış</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- POSTER ALANI -->
+    <main class="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-6">
+        <div id="posterContainer" class="theme-zumrut rounded-2xl p-4 sm:p-8 mx-auto">
+            <!-- 4 Köşe Süslemesi -->
+            <div id="cornerTL" class="corner-ornament corner-tl"></div>
+            <div id="cornerTR" class="corner-ornament corner-tr"></div>
+            <div id="cornerBL" class="corner-ornament corner-bl"></div>
+            <div id="cornerBR" class="corner-ornament corner-br"></div>
+
+            <!-- Üst Güzel Söz -->
+            <p id="displayTopQuote" class="font-poster italic text-center text-xs sm:text-sm opacity-85 mb-2 relative z-10 px-8">Sadaka malı eksiltmez; bilakis bereketlendirir.</p>
+
+            <!-- Başlık & Şerit Alt Başlık -->
+            <div class="text-center mb-4 relative z-10">
+                <h2 id="displayTitle" class="font-poster text-2xl sm:text-4xl font-bold tracking-wide mb-2">Regaip Kandili</h2>
+                <div class="inline-flex items-center justify-center poster-banner rounded-full px-5 sm:px-8 py-1.5 sm:py-2 shadow-sm">
+                    <span id="displaySubtitle" class="font-poster text-xs sm:text-base font-bold tracking-wide leading-none">Peygamber Efendimiz (s.a.v.) Niyetine Kurban</span>
+                </div>
+            </div>
+
+            <!-- TABLO (Sütun × Satır) -->
+            <div class="grid-scroll-container relative z-10 pb-2">
+                <div id="posterGrid" class="grid gap-1.5 min-w-[680px]"></div>
+            </div>
+
+            <!-- Alt Bilgi Alanı -->
+            <div class="mt-5 text-center relative z-10">
+                <h3 id="displayOrg" class="font-poster text-lg sm:text-2xl font-bold">Erenler Talebelere Yardım Derneği</h3>
+                <div class="flex items-center justify-center gap-2 mt-1">
+                    <span id="displayIban" class="font-poster text-sm sm:text-lg font-bold tracking-wider">TR65 0020 6000 3401 8734 4100 01</span>
+                    <button type="button" onclick="copyIban()" class="no-print text-[11px] px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold transition">Kopyala</button>
+                </div>
+
+                <!-- Fiyat Hapları -->
+                <div class="flex flex-wrap items-center justify-center gap-3 mt-3">
+                    <div id="pricePayWrap" class="price-pill rounded-full px-5 py-2 flex items-center gap-2.5 shadow-sm">
+                        <span class="text-xs opacity-90">1 Pay Bedeli</span>
+                        <span id="displayPayPrice" class="font-bold text-sm sm:text-base">1.000 TL</span>
+                    </div>
+                    <div id="priceHisseWrap" class="price-pill rounded-full px-5 py-2 flex items-center gap-2.5 shadow-sm">
+                        <span class="text-xs opacity-90">1 Hisse Bedeli</span>
+                        <span id="displayHissePrice" class="font-bold text-sm sm:text-base">18.000 TL</span>
+                    </div>
+                </div>
+
+                <!-- Alt Güzel Söz -->
+                <p id="displayBottomQuote" class="font-poster italic text-center text-xs sm:text-sm opacity-80 mt-4 pt-2 border-t border-black/10 px-6">Allah yaptığınız hayırları ve kurbanlarınızı kabul eylesin.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- TOAST BİLDİRİM -->
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl"></div>
+
+    <!-- MODAL: HERKESE AÇIK PAY YAZILMA -->
+    <div id="publicAddModal" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="bg-emerald-800 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-bold text-base">Kurban Payı Yazıl</h3>
+                <button type="button" onclick="closeModal('publicAddModal')" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+            </div>
+            <form onsubmit="submitPublicAdd(event)" class="p-5 space-y-3">
+                <p class="text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+                    Kaydınız gönderildiğinde <strong>yönetici onayına</strong> düşer. Onaylandıktan sonra tabloda yayınlanır.
+                </p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Hisse Seçimi</label>
+                        <select id="pubCol" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pay Adedi</label>
+                        <input id="pubCount" type="number" min="1" max="50" value="1" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Ad Soyad *</label>
+                    <input id="pubName" type="text" required placeholder="Örn: Ahmet Yılmaz" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Telefon</label>
+                    <input id="pubPhone" type="tel" placeholder="05XX XXX XX XX" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="blo(.75rem + env(safe-area-inset-bottom)); }
         }
         @media (min-width: 641px) {
             .mobile-action-grid { display: flex; width: auto; flex-wrap: wrap; }
