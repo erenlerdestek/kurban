@@ -283,4 +283,1128 @@
                     <input id="pubPhone" type="tel" placeholder="05XX XXX XX XX" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
                 </div>
                 <div>
-                    <label class="blo
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Referans Adı</label>
+                    <input id="pubRef" type="text" placeholder="Sizi yönlendiren kişi (opsiyonel)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('publicAddModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700">Vazgeç</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">Onaya Gönder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: YÖNETİCİ GİRİŞİ -->
+    <div id="adminLoginModal" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
+            <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-bold text-base">Yönetici Girişi</h3>
+                <button type="button" onclick="closeModal('adminLoginModal')" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+            </div>
+            <form onsubmit="submitAdminLogin(event)" class="p-5 space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Yönetici E-posta</label>
+                    <input id="adminEmailInput" type="email" required autocomplete="username" placeholder="yonetici@ornek.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Yönetici Şifresi</label>
+                    <input id="adminPasswordInput" type="password" required autocomplete="current-password" placeholder="Supabase yönetici şifresi" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('adminLoginModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700">İptal</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold">Giriş Yap</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: HÜCRE DÜZENLEME (YÖNETİCİ) -->
+    <div id="cellEditModal" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="bg-emerald-800 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 id="cellEditTitle" class="font-bold text-base">Hücre Düzenle</h3>
+                <button type="button" onclick="closeModal('cellEditModal')" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+            </div>
+            <form onsubmit="saveCellEdit(event)" class="p-5 space-y-3">
+                <input type="hidden" id="editCol">
+                <input type="hidden" id="editRow">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Ad Soyad</label>
+                    <input id="editName" type="text" placeholder="Boş bırakırsanız silinir" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Telefon</label>
+                    <input id="editPhone" type="tel" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Referans Adı</label>
+                    <input id="editRef" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <label class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <input id="editPaid" type="checkbox" class="rounded border-slate-300">
+                    Ödeme Alındı (Ödendi)
+                </label>
+                <div class="flex justify-between gap-2 pt-2">
+                    <button type="button" onclick="deleteCell()" class="px-3 py-2 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 text-sm font-semibold">Sil</button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeModal('cellEditModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700">Vazgeç</button>
+                        <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">Kaydet</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: YÖNETİCİ PANELİ (3 SEKMELİ) -->
+    <div id="adminPanelModal" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-slate-800 text-white px-5 py-3 flex items-center justify-between">
+                <h3 class="font-bold text-base">Yönetici Paneli</h3>
+                <button type="button" onclick="closeModal('adminPanelModal')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <!-- Sekmeler -->
+            <div class="mobile-tabs flex border-b border-slate-200 bg-slate-50 px-3 pt-2 gap-1 overflow-x-auto">
+                <button type="button" id="tabBtnPending" onclick="switchAdminTab('pending')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 border-indigo-700 text-indigo-700 bg-white">Bekleyen Onaylar (<span id="pendingCountTab">0</span>)</button>
+                <button type="button" id="tabBtnTracking" onclick="switchAdminTab('tracking')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900">Tahsilat Takibi</button>
+                <button type="button" id="tabBtnSettings" onclick="switchAdminTab('settings')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900">Şablonlar & Ayarlar</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 sm:p-5">
+                <!-- SEKME 1: BEKLEYEN ONAYLAR -->
+                <div id="tabPending" class="space-y-3">
+                    <div id="pendingList" class="space-y-2"></div>
+                </div>
+
+                <!-- SEKME 2: TAHSİLAT TAKİBİ -->
+                <div id="tabTracking" class="hidden space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input id="trackSearch" oninput="renderTrackingTable()" type="text" placeholder="İsim, telefon veya referans ara..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-56">
+                            <select id="trackFilter" onchange="renderTrackingTable()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+                                <option value="all">Tümü</option>
+                                <option value="paid">Ödendi</option>
+                                <option value="unpaid">Bekliyor</option>
+                            </select>
+                            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 ml-1">
+                                <input id="toggleShowPaid" type="checkbox" onchange="toggleShowPaidOnPoster(this.checked)">
+                                Tabloda ✓ göster
+                            </label>
+                        </div>
+                        <button type="button" onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold">CSV İndir</button>
+                    </div>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="p-2.5">Hisse</th>
+                                    <th class="p-2.5">Sıra</th>
+                                    <th class="p-2.5">Ad Soyad</th>
+                                    <th class="p-2.5">Telefon</th>
+                                    <th class="p-2.5">Referans</th>
+                                    <th class="p-2.5">Durum</th>
+                                    <th class="p-2.5 text-right">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trackingBody" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SEKME 3: ŞABLONLAR & AYARLAR -->
+                <form id="tabSettings" onsubmit="saveSettings(event)" class="hidden space-y-5">
+                    <div>
+                        <h4 class="font-bold text-sm text-slate-800 mb-2">10 Tasarım Şablonu</h4>
+                        <div id="themeGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Köşe Süsleme Stili (30 Seçenek)</label>
+                            <select id="setOrnament" onchange="previewOrnament(this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Yazı Stili / Font (20 Seçenek)</label>
+                            <select id="setFont" onchange="previewPosterFont(this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
+                        </div>
+                    </div>
+
+                    <div class="border border-emerald-100 bg-emerald-50/50 rounded-xl p-3 space-y-3">
+                        <h4 class="font-bold text-sm text-slate-800">Program Kimliği</h4>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Program Başlığı</label>
+                            <input id="setAppName" type="text" maxlength="60" placeholder="Örn: Kurban Takip" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Program Logosu</label>
+                            <input id="setLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="previewAppLogoFile(this)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                            <p class="text-[11px] text-slate-500 mt-1">PNG, JPG, WEBP veya SVG. Logo otomatik küçültülerek kaydedilir.</p>
+                            <div class="flex items-center gap-3 mt-2">
+                                <img id="setLogoPreview" alt="Logo önizleme" class="hidden w-14 h-14 object-contain rounded-lg border border-slate-200 bg-white p-1">
+                                <button type="button" onclick="removeAppLogo()" class="px-3 py-2 rounded-lg border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50">Varsayılan logoya dön</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Üst Güzel Söz</label>
+                            <input id="setTopQuote" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Alt Güzel Söz</label>
+                            <input id="setBottomQuote" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Ana Başlık</label>
+                            <input id="setTitle" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Şerit Alt Başlık</label>
+                            <input id="setSubtitle" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Dernek / Kurum Adı</label>
+                            <input id="setOrg" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">IBAN</label>
+                            <input id="setIban" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">1 Pay Bedeli (TL)</label>
+                            <input id="setPayPrice" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">1 Hisse Bedeli (TL)</label>
+                            <input id="setHissePrice" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                    </div>
+                    <div class="border border-slate-200 rounded-xl p-3 mt-3 space-y-2">
+                        <h4 class="font-bold text-sm text-slate-800">Fiyat Kutucuklarının Görünürlüğü</h4>
+                        <label class="flex items-center gap-2 text-sm text-slate-700">
+                            <input id="setShowPayPrice" type="checkbox" class="w-4 h-4 accent-emerald-700">
+                            1 Pay Bedeli kutucuğunu göster
+                        </label>
+                        <label class="flex items-center gap-2 text-sm text-slate-700">
+                            <input id="setShowHissePrice" type="checkbox" class="w-4 h-4 accent-emerald-700">
+                            1 Hisse Bedeli kutucuğunu göster
+                        </label>
+                    </div>
+
+                    <div class="border-t border-slate-200 pt-4">
+                        <h4 class="font-bold text-sm text-slate-800 mb-2">Tablo Boyutu ve Sütun Başlıkları</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Hisse Başlık Yazı Boyutu (px)</label>
+                                <input id="setColHeaderFontSize" type="number" min="8" max="40" step="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                                <p class="text-[11px] text-slate-500 mt-1">Örn. 18 px. Tüm hisse başlıklarına uygulanır.</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Sütun (Hisse) Sayısı</label>
+                                <input id="setColCount" type="number" min="1" max="15" onchange="renderColHeaderInputs()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Satır (Pay) Sayısı</label>
+                                <input id="setRowCount" type="number" min="1" max="50" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            </div>
+                        </div>
+                        <div id="colHeadersContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                    </div>
+
+                    <div class="border-t border-slate-200 pt-4 flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" onclick="copySupabaseSQL()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-semibold">SQL Kurulum Bilgisi Kopyala</button>
+                        <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow">Ayarları Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // SUPABASE AYARLARI (Koddan doğrudan düzenleyebilirsiniz)
+        // ============================================================
+        const SUPABASE_URL = "https://xuejzwtprlelubjijdfg.supabase.co";
+        // Publishable/anon anahtarı tarayıcıda kullanılabilir. Secret/service_role anahtarını ASLA buraya koymayın.
+        const SUPABASE_ANON_KEY = "sb_publishable_tN8LFfrSIasNevrcNXvijw_ElPo6UI5";
+        const db = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+
+        // 10 Tasarım Şablonu
+        const THEMES = [
+            { id: "theme-zumrut", name: "Zümrüt & Altın", bg: "#fdfbf7", primary: "#14452f", accent: "#c59b27" },
+            { id: "theme-lacivert", name: "Osmanlı Laciverti", bg: "#f8fafc", primary: "#1e3a5f", accent: "#d4af37" },
+            { id: "theme-bordo", name: "Bordo & Varak", bg: "#fdf8f6", primary: "#6b1d2f", accent: "#d4a359" },
+            { id: "theme-mor", name: "Mor & Eflatun", bg: "#faf7fc", primary: "#4a1d5e", accent: "#b895c7" },
+            { id: "theme-altin", name: "Altın Krem", bg: "#fffdf5", primary: "#5c4311", accent: "#c8961e" },
+            { id: "theme-turkuaz", name: "İznik Turkuazı", bg: "#f4fbfb", primary: "#0f5f63", accent: "#1d9a9f" },
+            { id: "theme-antrasit", name: "Modern Antrasit", bg: "#f9fafb", primary: "#1f2937", accent: "#6b7280" },
+            { id: "theme-zeytin", name: "Zeytin Yeşili", bg: "#fafcf5", primary: "#3f4f22", accent: "#8c9e4e" },
+            { id: "theme-bakir", name: "Toprak & Bakır", bg: "#fdf8f4", primary: "#7c3a1f", accent: "#c97343" },
+            { id: "theme-gece", name: "Gece Mavisi", bg: "#f3f6fa", primary: "#162447", accent: "#1f4068" }
+        ];
+
+        // 30 Köşe Süsleme Stili
+        const ORNAMENT_STYLES = Array.from({ length: 30 }, (_, i) => {
+            const names = [
+                "Süslemesiz (Sade)", "Klasik Arabesk", "Osmanlı Hilal & Yıldız", "Selçuklu Geometrik",
+                "Zarif Çift Çizgi", "Köşe Yaprağı", "Elmas Çerçeve", "Gül Motifi", "İnce Noktalı",
+                "Kemerli Köşe", "Üçgen Prizma", "Zikzak Bordür", "Kafes Desen", "Çiçekli Köşe",
+                "Yıldız Patlaması", "Dalga Çizgisi", "İç İçe Kare", "Badem Motifi", "Lale Ucu",
+                "Spiral Kıvrım", "Tuğra Çizgisi", "Çapraz Kesişim", "Mini Rozet", "Mimarî Kiriş",
+                "Tarak Dişi", "Venedik Köşe", "Kubbe Kemeri", "Klasik Varak", "Nokta & Çizgi", "Minimal L"
+            ];
+            return { id: `orn-${i}`, name: `${i + 1}. ${names[i]}` };
+        });
+
+        // 20 Yazı Stili (Font)
+        const POSTER_FONTS = [
+            { id: "'Amiri', Georgia, serif", name: "1. Amiri (Klasik İslami)" },
+            { id: "'Playfair Display', serif", name: "2. Playfair Display (Zarif)" },
+            { id: "'Cinzel', serif", name: "3. Cinzel (Asil)" },
+            { id: "'Cormorant Garamond', serif", name: "4. Cormorant Garamond" },
+            { id: "'Scheherazade New', serif", name: "5. Scheherazade New" },
+            { id: "'Libre Baskerville', serif", name: "6. Libre Baskerville" },
+            { id: "'Lora', serif", name: "7. Lora (Okunaklı)" },
+            { id: "'Merriweather', serif", name: "8. Merriweather" },
+            { id: "'EB Garamond', serif", name: "9. EB Garamond" },
+            { id: "'Crimson Pro', serif", name: "10. Crimson Pro" },
+            { id: "'Noto Serif', serif", name: "11. Noto Serif" },
+            { id: "'Roboto Slab', serif", name: "12. Roboto Slab" },
+            { id: "'Inter', sans-serif", name: "13. Inter (Modern)" },
+            { id: "'Poppins', sans-serif", name: "14. Poppins (Yuvarlak)" },
+            { id: "'Montserrat', sans-serif", name: "15. Montserrat (Şık)" },
+            { id: "'Raleway', sans-serif", name: "16. Raleway (İnce)" },
+            { id: "'Lato', sans-serif", name: "17. Lato (Temiz)" },
+            { id: "'Oswald', sans-serif", name: "18. Oswald (Dik/Kalın)" },
+            { id: "'Dancing Script', cursive", name: "19. Dancing Script (El Yazısı)" },
+            { id: "'Great Vibes', cursive", name: "20. Great Vibes (Kaligrafi)" }
+        ];
+
+        // Uygulama Durumu
+        let isAdmin = false;
+        let gridData = {};
+        let pendingRequests = [];
+        let settings = {
+            theme: "theme-zumrut",
+            appName: "Kurban Takip",
+            logoData: "",
+            ornament: "orn-1",
+            fontFamily: "'Amiri', Georgia, serif",
+            topQuote: "Sadaka malı eksiltmez; bilakis bereketlendirir.",
+            bottomQuote: "Allah yaptığınız hayırları ve kurbanlarınızı kabul eylesin.",
+            title: "Regaip Kandili",
+            subtitle: "Peygamber Efendimiz (s.a.v.) Niyetine Kurban",
+            org: "Erenler Talebelere Yardım Derneği",
+            iban: "TR65 0020 6000 3401 8734 4100 01",
+            payPrice: 1000,
+            hissePrice: 18000,
+            colCount: 7,
+            colHeaderFontSize: 16,
+            rowCount: 18,
+            colHeaders: {},
+            showPaidOnPoster: false,
+            showPayPrice: true,
+            showHissePrice: true
+        };
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.remove("hidden");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2600);
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>\"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;", "'":"&#39;"}[ch]));
+        }
+        function dbError(error, fallback = "Veritabanı işlemi başarısız.") {
+            console.error(error); showToast(error?.message || fallback);
+        }
+        async function isCurrentUserAdmin() {
+            if (!db) return false;
+            const { data: { user } } = await db.auth.getUser();
+            if (!user) return false;
+            const { data, error } = await db.from("kurban_adminleri").select("user_id").eq("user_id", user.id).maybeSingle();
+            if (error) throw error;
+            return !!data;
+        }
+        async function requireAdmin() {
+            if (!isAdmin || !(await isCurrentUserAdmin())) {
+                isAdmin = false; updateAdminButtons(); throw new Error("Bu işlem için yönetici yetkisi gerekiyor.");
+            }
+        }
+        function updateAdminButtons() {
+            document.getElementById("btnAdminLogin")?.classList.toggle("hidden", isAdmin);
+            document.getElementById("adminControls")?.classList.toggle("hidden", !isAdmin);
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add("hidden");
+        }
+
+        function getCornerOrnamentSvg(styleId) {
+            const idx = parseInt(String(styleId || "orn-1").replace("orn-", ""), 10) || 0;
+            if (idx === 0) return "";
+            const c = "currentColor";
+            const patterns = [
+                `<path d="M4,4 L54,4 L54,10 L10,10 L10,54 L4,54 Z" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M10,10 Q32,12 36,36 Q12,32 10,10 Z" fill="none" stroke="${c}" stroke-width="1.5"/><circle cx="14" cy="14" r="2.5" fill="${c}"/>`,
+                `<path d="M22,8 A14,14 0 1,0 22,36 A11,11 0 1,1 22,8 Z" fill="${c}"/><circle cx="30" cy="16" r="2.2" fill="${c}"/><path d="M4,4 L48,4 M4,4 L4,48" stroke="${c}" stroke-width="2"/>`,
+                `<path d="M4,4 L50,4 M4,4 L4,50" stroke="${c}" stroke-width="1.5"/><polygon points="22,6 27,17 38,22 27,27 22,38 17,27 6,22 17,17" fill="none" stroke="${c}" stroke-width="1.5"/>`,
+                `<path d="M4,4 L58,4 M4,4 L4,58 M10,10 L46,10 M10,10 L10,46" stroke="${c}" stroke-width="1.6"/>`
+            ];
+            if (idx >= 1 && idx <= 4) return `<svg viewBox="0 0 64 64" class="w-full h-full">${patterns[idx - 1]}</svg>`;
+            const r = 10 + (idx % 6) * 4;
+            const arms = 3 + (idx % 5);
+            const dotPos = 6 + (idx % 4) * 3;
+            const styleType = idx % 3;
+            let extra = "";
+            if (styleType === 0) extra = `<path d="M4,4 L${40 + (idx % 20)},4 M4,4 L4,${40 + (idx % 20)}" stroke="${c}" stroke-width="1.6"/><circle cx="${r}" cy="${r}" r="${6 + (idx % 5)}" fill="none" stroke="${c}" stroke-width="1.4"/><circle cx="${dotPos}" cy="${dotPos}" r="2.2" fill="${c}"/>`;
+            else if (styleType === 1) extra = `<rect x="4" y="4" width="${r + 8}" height="${r + 8}" rx="${idx % 8}" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M4,4 L${r + 18},${r + 18}" stroke="${c}" stroke-width="1.2" stroke-dasharray="3,2"/><circle cx="${r + 18}" cy="6" r="2" fill="${c}"/><circle cx="6" cy="${r + 18}" r="2" fill="${c}"/>`;
+            else extra = `<path d="M4,4 Q${r * 1.4},4 ${r * 1.4},${r * 1.4} Q4,${r * 1.4} 4,4 Z" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M4,4 L${arms * 10},4 M4,4 L4,${arms * 10}" stroke="${c}" stroke-width="1.8"/><circle cx="${r}" cy="${r}" r="2.5" fill="${c}"/>`;
+            return `<svg viewBox="0 0 64 64" class="w-full h-full">${extra}</svg>`;
+        }
+
+        function renderCornerOrnaments(styleId) {
+            const svg = getCornerOrnamentSvg(styleId || settings.ornament);
+            ["cornerTL", "cornerTR", "cornerBL", "cornerBR"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = svg;
+            });
+        }
+
+        function previewOrnament(styleId) {
+            renderCornerOrnaments(styleId);
+        }
+
+        function previewPosterFont(fontVal) {
+            const poster = document.getElementById("posterContainer");
+            if (poster) poster.style.setProperty("--poster-font", fontVal);
+        }
+
+        function applySettingsToPoster() {
+            const poster = document.getElementById("posterContainer");
+            if (poster) {
+                THEMES.forEach(t => poster.classList.remove(t.id));
+                poster.classList.add(settings.theme || "theme-zumrut");
+                poster.style.setProperty("--poster-font", settings.fontFamily || "'Amiri', Georgia, serif");
+                const headerSize = Math.min(40, Math.max(8, Number(settings.colHeaderFontSize) || 16));
+                poster.style.setProperty("--col-header-font-size", `${headerSize}px`);
+            }
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt("appName", settings.appName || "Kurban Takip");
+            document.title = settings.appName || "Kurban Takip";
+            const logoImg = document.getElementById("appLogoImage");
+            const defaultLogo = document.getElementById("defaultAppLogo");
+            if (logoImg && defaultLogo) {
+                const validLogo = typeof settings.logoData === "string" && /^data:image\/(png|jpeg|webp|svg\+xml);base64,/i.test(settings.logoData);
+                logoImg.classList.toggle("hidden", !validLogo);
+                defaultLogo.classList.toggle("hidden", validLogo);
+                if (validLogo) logoImg.src = settings.logoData;
+                else logoImg.removeAttribute("src");
+            }
+            setTxt("displayTopQuote", settings.topQuote || "");
+            setTxt("displayBottomQuote", settings.bottomQuote || "");
+            setTxt("displayTitle", settings.title || "Regaip Kandili");
+            setTxt("displaySubtitle", settings.subtitle || "Peygamber Efendimiz (s.a.v.) Niyetine Kurban");
+            setTxt("displayOrg", settings.org || "Erenler Talebelere Yardım Derneği");
+            setTxt("displayIban", settings.iban || "TR65 0020 6000 3401 8734 4100 01");
+            setTxt("displayPayPrice", Number(settings.payPrice || 1000).toLocaleString("tr-TR") + " TL");
+            setTxt("displayHissePrice", Number(settings.hissePrice || 18000).toLocaleString("tr-TR") + " TL");
+            const payWrap = document.getElementById("pricePayWrap");
+            const hisseWrap = document.getElementById("priceHisseWrap");
+            if (payWrap) payWrap.classList.toggle("hidden", settings.showPayPrice === false);
+            if (hisseWrap) hisseWrap.classList.toggle("hidden", settings.showHissePrice === false);
+            renderCornerOrnaments(settings.ornament);
+        }
+
+        function getColHeader(col) {
+            return (settings.colHeaders && settings.colHeaders[col]) ? settings.colHeaders[col] : `${col}. Hisse`;
+        }
+
+        function renderGrid() {
+            const container = document.getElementById("posterGrid");
+            if (!container) return;
+            const cols = Number(settings.colCount) || 7;
+            const rows = Number(settings.rowCount) || 18;
+            // Sütun genişlikleri eşit ve sabit kalır; uzun başlıklar aşağı doğru satırlara sarılır.
+            container.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+            let html = "";
+            for (let c = 1; c <= cols; c++) {
+                html += `<div class="poster-col-wrap flex flex-col gap-1 min-w-0">
+                    <div class="col-header font-poster text-center text-white font-bold rounded-t-lg flex items-center justify-center text-xs sm:text-sm">${escapeHTML(getColHeader(c))}</div>`;
+                for (let r = 1; r <= rows; r++) {
+                    const key = `${c}-${r}`;
+                    const cell = gridData[key];
+                    const name = cell ? cell.name : "";
+                    const paidClass = (cell && cell.paid && settings.showPaidOnPoster) ? "!bg-emerald-50 !border-emerald-500" : "";
+                    const checkMark = (cell && cell.paid && settings.showPaidOnPoster) ? `<span class="text-emerald-600 ml-1 text-[10px]">✓</span>` : "";
+                    html += `<button type="button" onclick="handleCellClick(${c}, ${r})"
+                        class="cell-box w-full h-7 rounded-full flex items-center justify-center px-1.5 text-[10px] sm:text-xs font-semibold text-slate-800 hover:brightness-95 transition leading-none ${paidClass}">
+                        <span class="truncate">${escapeHTML(name)}</span>${checkMark}
+                    </button>`;
+                }
+                html += `</div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function handleCellClick(col, row) {
+            if (isAdmin) {
+                openCellEditModal(col, row);
+            } else {
+                openPublicAddModal(col);
+            }
+        }
+
+        async function loadState() {
+            const status = document.getElementById("supabaseStatus");
+            if (!db) { if (status) status.textContent = "Supabase istemcisi yüklenemedi"; showToast("Supabase bağlantısı kurulamadı."); return; }
+            try {
+                const { data: setRow, error: setErr } = await db.from("kurban_ayarlar").select("ayarlar").eq("id", 1).maybeSingle();
+                if (setErr) throw setErr;
+                if (setRow?.ayarlar) settings = { ...settings, ...setRow.ayarlar };
+                const { data: publicRows, error: gridErr } = await db.from("kurban_paylari_public_safe").select("hucre_anahtari,hisse_no,hisse_adi,sira_no,ad_soyad");
+                if (gridErr) throw gridErr;
+                gridData = {};
+                (publicRows || []).forEach(row => { gridData[row.hucre_anahtari] = { name: row.ad_soyad, paid: false }; });
+                pendingRequests = [];
+                const { data: { user } } = await db.auth.getUser();
+                isAdmin = !!user && await isCurrentUserAdmin();
+                if (isAdmin) await loadAdminData();
+                updateAdminButtons();
+                applySettingsToPoster(); renderGrid(); updatePendingBadges();
+                if (status) { status.textContent = "Bağlantı aktif · Çevrimiçi"; status.className = "text-[11px] text-emerald-700 font-semibold leading-tight"; }
+            } catch (error) {
+                if (status) { status.textContent = "Supabase bağlantı/izin hatası"; status.className = "text-[11px] text-rose-700 font-semibold leading-tight"; }
+                dbError(error, "Veriler yüklenemedi. SQL kurulumunu ve RLS izinlerini kontrol edin.");
+            }
+        }
+
+        async function loadAdminData() {
+            await requireAdmin();
+            const [{ data: rows, error: rowsErr }, { data: requests, error: reqErr }] = await Promise.all([
+                db.from("kurban_paylari").select("hucre_anahtari,hisse_no,hisse_adi,sira_no,ad_soyad,telefon,referans_adi,odeme_durumu"),
+                db.from("kurban_basvurular").select("id,hisse_no,pay_adedi,ad_soyad,telefon,referans_adi,created_at").eq("durum", "bekliyor").order("created_at", { ascending: true })
+            ]);
+            if (rowsErr) throw rowsErr; if (reqErr) throw reqErr;
+            gridData = {};
+            (rows || []).forEach(row => { gridData[row.hucre_anahtari] = { name: row.ad_soyad, phone: row.telefon || "", ref: row.referans_adi || "", paid: !!row.odeme_durumu }; });
+            pendingRequests = (requests || []).map(r => ({ id: r.id, col: r.hisse_no, count: r.pay_adedi, name: r.ad_soyad, phone: r.telefon || "", ref: r.referans_adi || "", createdAt: new Date(r.created_at).toLocaleString("tr-TR") }));
+            renderGrid(); updatePendingBadges();
+        }
+
+        function updatePendingBadges() {
+            const count = pendingRequests.length;
+            const badge = document.getElementById("pendingBadge");
+            const tabCount = document.getElementById("pendingCountTab");
+            if (tabCount) tabCount.textContent = count;
+            if (badge) {
+                badge.textContent = count;
+                badge.classList.toggle("hidden", count === 0);
+            }
+        }
+
+        // HERKESE AÇIK PAY YAZILMA
+        function openPublicAddModal(preCol) {
+            const sel = document.getElementById("pubCol");
+            const cols = Number(settings.colCount) || 7;
+            sel.innerHTML = Array.from({ length: cols }, (_, i) => `<option value="${i + 1}">${escapeHTML(getColHeader(i + 1))}</option>`).join("");
+            if (preCol) sel.value = String(preCol);
+            document.getElementById("publicAddModal").classList.remove("hidden");
+        }
+
+        async function submitPublicAdd(e) {
+            e.preventDefault();
+            if (!db) return showToast("Veritabanı bağlantısı yok.");
+            const req = {
+                hisse_no: Number(document.getElementById("pubCol").value),
+                pay_adedi: Number(document.getElementById("pubCount").value) || 1,
+                ad_soyad: document.getElementById("pubName").value.trim(),
+                telefon: document.getElementById("pubPhone").value.trim(),
+                referans_adi: document.getElementById("pubRef").value.trim()
+            };
+            if (!req.ad_soyad) return showToast("Ad soyad zorunludur.");
+            const maxCols = Math.min(15, Math.max(1, Number(settings.colCount) || 7));
+            if (!Number.isInteger(req.hisse_no) || req.hisse_no < 1 || req.hisse_no > maxCols) return showToast("Geçerli bir hisse seçin.");
+            if (!Number.isInteger(req.pay_adedi) || req.pay_adedi < 1 || req.pay_adedi > 50) return showToast("Pay adedi 1-50 arasında olmalıdır.");
+            if (req.ad_soyad.length > 120 || req.telefon.length > 30 || req.referans_adi.length > 120) return showToast("Girilen bilgiler izin verilen uzunluğu aşıyor.");
+            try {
+                const { error } = await db.from("kurban_basvurular").insert(req);
+                if (error) throw error;
+                e.target.reset(); closeModal("publicAddModal"); showToast("Başvurunuz yönetici onayına gönderildi.");
+            } catch (error) { dbError(error, "Başvuru gönderilemedi."); }
+        }
+
+        // YÖNETİCİ GİRİŞİ
+        function openAdminLoginModal() {
+            document.getElementById("adminLoginModal").classList.remove("hidden");
+            document.getElementById("adminPasswordInput").focus();
+        }
+
+        async function submitAdminLogin(e) {
+            e.preventDefault();
+            if (!db) return showToast("Supabase bağlantısı yok.");
+            const email = document.getElementById("adminEmailInput").value.trim();
+            const password = document.getElementById("adminPasswordInput").value;
+            try {
+                const { error } = await db.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                if (!(await isCurrentUserAdmin())) { await db.auth.signOut(); throw new Error("Bu hesap yönetici olarak yetkilendirilmemiş."); }
+                isAdmin = true; updateAdminButtons(); closeModal("adminLoginModal"); e.target.reset();
+                await loadAdminData(); applySettingsToPoster(); renderGrid(); showToast("Yönetici girişi başarılı.");
+            } catch (error) { dbError(error, "Giriş yapılamadı."); }
+        }
+
+        async function logoutAdmin() {
+            try { if (db) await db.auth.signOut(); } catch (error) { console.error(error); }
+            isAdmin = false; pendingRequests = []; updateAdminButtons(); closeModal("adminPanelModal");
+            await loadState(); showToast("Yönetici çıkışı yapıldı.");
+        }
+
+        // HÜCRE DÜZENLEME
+        function openCellEditModal(col, row) {
+            document.getElementById("editCol").value = col;
+            document.getElementById("editRow").value = row;
+            document.getElementById("cellEditTitle").textContent = `${getColHeader(col)} - ${row}. Sıra`;
+            const cell = gridData[`${col}-${row}`] || {};
+            document.getElementById("editName").value = cell.name || "";
+            document.getElementById("editPhone").value = cell.phone || "";
+            document.getElementById("editRef").value = cell.ref || "";
+            document.getElementById("editPaid").checked = Boolean(cell.paid);
+            document.getElementById("cellEditModal").classList.remove("hidden");
+        }
+
+        async function saveCellEdit(e) {
+            e.preventDefault();
+            try {
+                await requireAdmin();
+                const col = Number(document.getElementById("editCol").value);
+                const row = Number(document.getElementById("editRow").value);
+                const name = document.getElementById("editName").value.trim();
+                const key = `${col}-${row}`;
+                if (!name) { const { error } = await db.from("kurban_paylari").delete().eq("hucre_anahtari", key); if (error) throw error; delete gridData[key]; }
+                else {
+                    const payload = { hucre_anahtari: key, hisse_no: col, hisse_adi: getColHeader(col), sira_no: row, ad_soyad: name, telefon: document.getElementById("editPhone").value.trim(), referans_adi: document.getElementById("editRef").value.trim(), odeme_durumu: document.getElementById("editPaid").checked };
+                    const { error } = await db.from("kurban_paylari").upsert(payload, { onConflict: "hucre_anahtari" }); if (error) throw error;
+                    gridData[key] = { name, phone: payload.telefon, ref: payload.referans_adi, paid: payload.odeme_durumu };
+                }
+                renderGrid(); closeModal("cellEditModal"); showToast("Hücre güncellendi.");
+            } catch (error) { dbError(error); }
+        }
+
+        async function deleteCell() {
+            try { await requireAdmin(); const col = Number(document.getElementById("editCol").value); const row = Number(document.getElementById("editRow").value); const key = `${col}-${row}`;
+                const { error } = await db.from("kurban_paylari").delete().eq("hucre_anahtari", key); if (error) throw error;
+                delete gridData[key]; renderGrid(); closeModal("cellEditModal"); showToast("Kayıt silindi.");
+            } catch (error) { dbError(error); }
+        }
+
+        // YÖNETİCİ PANELİ
+        async function openAdminPanel(tab = "pending") {
+            try { await requireAdmin(); await loadAdminData(); document.getElementById("adminPanelModal").classList.remove("hidden"); switchAdminTab(tab); }
+            catch (error) { dbError(error); }
+        }
+
+        function switchAdminTab(tab) {
+            ["pending", "tracking", "settings"].forEach(t => {
+                document.getElementById(`tab${t[0].toUpperCase()}${t.slice(1)}`).classList.toggle("hidden", t !== tab);
+                const btn = document.getElementById(`tabBtn${t[0].toUpperCase()}${t.slice(1)}`);
+                btn.className = t === tab
+                    ? "px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 border-indigo-700 text-indigo-700 bg-white"
+                    : "px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900";
+            });
+            if (tab === "pending") renderPendingList();
+            if (tab === "tracking") renderTrackingTable();
+            if (tab === "settings") fillSettingsForm();
+        }
+
+        function renderPendingList() {
+            const list = document.getElementById("pendingList");
+            if (pendingRequests.length === 0) {
+                list.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">Bekleyen başvuru bulunmuyor.</div>`;
+                return;
+            }
+            list.innerHTML = pendingRequests.map(req => {
+                const requestId = Number(req.id);
+                if (!Number.isSafeInteger(requestId) || requestId < 1) return "";
+                return `
+                <div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+                    <div class="text-xs sm:text-sm">
+                        <div class="font-bold text-slate-800">${escapeHTML(req.name)} <span class="text-indigo-700">(${escapeHTML(getColHeader(req.col))} · ${req.count} Pay)</span></div>
+                        <div class="text-slate-600">Tel: ${escapeHTML(req.phone || "-")} | Referans: ${escapeHTML(req.ref || "-")} | ${escapeHTML(req.createdAt)}</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="approveRequest(${requestId})" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Onayla</button>
+                        <button type="button" onclick="rejectRequest(${requestId})" class="px-3 py-1.5 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-semibold">Reddet</button>
+                    </div>
+                </div>
+            `;
+            }).join("");
+        }
+
+        async function approveRequest(id) {
+            try {
+                await requireAdmin();
+                const req = pendingRequests.find(r => String(r.id) === String(id));
+                if (!req) return;
+                const col = Number(req.col);
+                const count = Number(req.count);
+                const rows = Math.min(50, Math.max(1, Number(settings.rowCount) || 18));
+                if (!Number.isInteger(col) || col < 1 || col > 15 || !Number.isInteger(count) || count < 1 || count > 50) {
+                    throw new Error("Başvuru bilgileri geçersiz. Kayıt onaylanmadı.");
+                }
+                const freeRows = [];
+                for (let r = 1; r <= rows; r++) {
+                    if (!gridData[`${col}-${r}`]) freeRows.push(r);
+                }
+                if (freeRows.length < count) {
+                    showToast(`Yeterli boş yer yok. İstenen: ${count}, boş: ${freeRows.length}. Kayıt değiştirilmedi.`);
+                    return;
+                }
+                const payloads = freeRows.slice(0, count).map(r => ({
+                    hucre_anahtari: `${col}-${r}`, hisse_no: col, hisse_adi: getColHeader(col), sira_no: r,
+                    ad_soyad: req.name, telefon: req.phone || "", referans_adi: req.ref || "", odeme_durumu: false
+                }));
+                const { error: insertError } = await db.from("kurban_paylari").insert(payloads);
+                if (insertError) throw insertError;
+                const { error: updateError } = await db.from("kurban_basvurular").update({ durum: "onaylandi" }).eq("id", id).eq("durum", "bekliyor");
+                if (updateError) throw updateError;
+                await loadAdminData(); renderGrid(); renderPendingList();
+                showToast(`${req.name} için ${payloads.length} pay eklendi.`);
+            } catch (error) { dbError(error, "Başvuru onaylanamadı."); }
+        }
+
+        async function rejectRequest(id) {
+            try { await requireAdmin(); const { error } = await db.from("kurban_basvurular").update({ durum: "reddedildi" }).eq("id", id); if (error) throw error;
+                await loadAdminData(); renderPendingList(); showToast("Başvuru reddedildi.");
+            } catch (error) { dbError(error, "Başvuru reddedilemedi."); }
+        }
+
+        async function toggleShowPaidOnPoster(val) {
+            try { await requireAdmin(); settings.showPaidOnPoster = val;
+                const { error } = await db.from("kurban_ayarlar").upsert({ id: 1, ayarlar: settings, updated_at: new Date().toISOString() }, { onConflict: "id" });
+                if (error) throw error; renderGrid();
+            } catch (error) { dbError(error, "Görünüm ayarı kaydedilemedi."); }
+        }
+
+        function renderTrackingTable() {
+            const q = (document.getElementById("trackSearch").value || "").toLowerCase();
+            const f = document.getElementById("trackFilter").value;
+            document.getElementById("toggleShowPaid").checked = Boolean(settings.showPaidOnPoster);
+            const tbody = document.getElementById("trackingBody");
+            const rows = [];
+            const cols = Number(settings.colCount) || 7;
+            const maxRows = Number(settings.rowCount) || 18;
+            for (let c = 1; c <= cols; c++) {
+                for (let r = 1; r <= maxRows; r++) {
+                    const cell = gridData[`${c}-${r}`];
+                    if (!cell) continue;
+                    if (f === "paid" && !cell.paid) continue;
+                    if (f === "unpaid" && cell.paid) continue;
+                    const text = `${cell.name} ${cell.phone || ""} ${cell.ref || ""}`.toLowerCase();
+                    if (q && !text.includes(q)) continue;
+                    rows.push(`<tr>
+                        <td class="p-2.5 font-semibold" data-label="Hisse">${escapeHTML(getColHeader(c))}</td>
+                        <td class="p-2.5" data-label="Sıra">${r}</td>
+                        <td class="p-2.5 font-semibold" data-label="Ad Soyad">${escapeHTML(cell.name)}</td>
+                        <td class="p-2.5" data-label="Telefon">${escapeHTML(cell.phone || "-")}</td>
+                        <td class="p-2.5" data-label="Referans">${escapeHTML(cell.ref || "-")}</td>
+                        <td class="p-2.5" data-label="Ödeme Durumu">
+                            <button type="button" onclick="togglePaid(${c},${r})" class="px-2 py-0.5 rounded-full text-xs font-bold ${cell.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                ${cell.paid ? "Ödendi" : "Bekliyor"}
+                            </button>
+                        </td>
+                        <td class="p-2.5 text-right" data-label="İşlem">
+                            <button type="button" onclick="openCellEditModal(${c},${r})" class="text-indigo-700 hover:underline font-semibold text-xs">Düzenle</button>
+                        </td>
+                    </tr>`);
+                }
+            }
+            tbody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-500">Kayıt bulunamadı.</td></tr>`;
+        }
+
+        async function togglePaid(c, r) {
+            try { await requireAdmin(); const key = `${c}-${r}`; const cell = gridData[key]; if (!cell) return;
+                const next = !cell.paid; const { error } = await db.from("kurban_paylari").update({ odeme_durumu: next }).eq("hucre_anahtari", key); if (error) throw error;
+                cell.paid = next; renderGrid(); renderTrackingTable();
+            } catch (error) { dbError(error, "Ödeme durumu güncellenemedi."); }
+        }
+
+        function exportCSV() {
+            const csvCell = value => {
+                let text = String(value ?? "");
+                // Excel/LibreOffice formül enjeksiyonunu önle.
+                if (/^[\s\u0000-\u001f]*[=+@\-]/.test(text)) text = "'" + text;
+                return `"${text.replace(/"/g, '""')}"`;
+            };
+            const lines = [["Hisse", "Sıra", "Ad Soyad", "Telefon", "Referans", "Durum"]];
+            Object.keys(gridData).sort((a, b) => {
+                const [ac, ar] = a.split("-").map(Number), [bc, br] = b.split("-").map(Number);
+                return ac - bc || ar - br;
+            }).forEach(k => {
+                const [c, r] = k.split("-");
+                const cell = gridData[k];
+                lines.push([getColHeader(c), r, cell.name, cell.phone || "", cell.ref || "", cell.paid ? "Ödendi" : "Bekliyor"]);
+            });
+            const csv = "\uFEFF" + lines.map(row => row.map(csvCell).join(";")).join("\r\n");
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "kurban-hisse-listesi.csv";
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        // AYARLAR
+        function fillSettingsForm() {
+            document.getElementById("themeGrid").innerHTML = THEMES.map(t => `
+                <button type="button" onclick="selectTheme('${t.id}')"
+                    class="p-2 rounded-lg border-2 text-left transition ${settings.theme === t.id ? 'border-emerald-600 ring-2 ring-emerald-200' : 'border-slate-200'}"
+                    style="background:${t.bg}">
+                    <div class="flex gap-1 mb-1">
+                        <span class="w-4 h-4 rounded-full" style="background:${t.primary}"></span>
+                        <span class="w-3 h-3 rounded-full" style="background:${t.accent}"></span>
+                    </div>
+                    <div class="text-[11px] font-semibold text-slate-800">${t.name}</div>
+                </button>`).join("");
+            const ornSel = document.getElementById("setOrnament");
+            ornSel.innerHTML = ORNAMENT_STYLES.map(o => `<option value="${o.id}">${o.name}</option>`).join("");
+            ornSel.value = settings.ornament || "orn-1";
+            const fontSel = document.getElementById("setFont");
+            fontSel.innerHTML = POSTER_FONTS.map(f => `<option value="${f.id}">${f.name}</option>`).join("");
+            fontSel.value = settings.fontFamily || "'Amiri', Georgia, serif";
+            document.getElementById("setAppName").value = settings.appName || "Kurban Takip";
+            const logoPreview = document.getElementById("setLogoPreview");
+            if (logoPreview) {
+                const validLogo = typeof settings.logoData === "string" && /^data:image\/(png|jpeg|webp|svg\+xml);base64,/i.test(settings.logoData);
+                logoPreview.classList.toggle("hidden", !validLogo);
+                if (validLogo) logoPreview.src = settings.logoData;
+                else logoPreview.removeAttribute("src");
+            }
+            document.getElementById("setLogoFile").value = "";
+            document.getElementById("setTopQuote").value = settings.topQuote || "";
+            document.getElementById("setBottomQuote").value = settings.bottomQuote || "";
+            document.getElementById("setTitle").value = settings.title || "";
+            document.getElementById("setSubtitle").value = settings.subtitle || "";
+            document.getElementById("setOrg").value = settings.org || "";
+            document.getElementById("setIban").value = settings.iban || "";
+            document.getElementById("setPayPrice").value = settings.payPrice || 1000;
+            document.getElementById("setHissePrice").value = settings.hissePrice || 18000;
+            document.getElementById("setShowPayPrice").checked = settings.showPayPrice !== false;
+            document.getElementById("setShowHissePrice").checked = settings.showHissePrice !== false;
+            document.getElementById("setColCount").value = settings.colCount || 7;
+            document.getElementById("setColHeaderFontSize").value = settings.colHeaderFontSize || 16;
+            document.getElementById("setRowCount").value = settings.rowCount || 18;
+            renderColHeaderInputs();
+        }
+
+        function renderColHeaderInputs() {
+            const cols = Math.min(15, Math.max(1, Number(document.getElementById("setColCount").value) || 7));
+            const c = document.getElementById("colHeadersContainer");
+            c.innerHTML = Array.from({ length: cols }, (_, i) => `
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">${i + 1}. Sütun</label>
+                    <input type="text" data-col-idx="${i + 1}" value="${escapeHTML(getColHeader(i + 1))}" class="col-header-input w-full border border-slate-300 rounded px-2 py-1 text-xs">
+                </div>`).join("");
+        }
+
+        async function selectTheme(id) {
+            try {
+                await requireAdmin();
+                if (!THEMES.some(theme => theme.id === id)) throw new Error("Geçersiz tema seçimi.");
+                settings.theme = id;
+                const { error } = await db.from("kurban_ayarlar").upsert({ id: 1, ayarlar: settings, updated_at: new Date().toISOString() }, { onConflict: "id" });
+                if (error) throw error; applySettingsToPoster(); fillSettingsForm();
+            } catch (error) { dbError(error, "Tema kaydedilemedi."); }
+        }
+
+        async function previewAppLogoFile(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            if (!/^image\/(png|jpeg|webp|svg\+xml)$/i.test(file.type)) {
+                input.value = "";
+                return showToast("Lütfen PNG, JPG, WEBP veya SVG görseli seçin.");
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                input.value = "";
+                return showToast("Logo dosyası en fazla 5 MB olabilir.");
+            }
+            try {
+                let dataUrl;
+                if (file.type === "image/svg+xml") {
+                    const svgText = await file.text();
+                    const parsed = new DOMParser().parseFromString(svgText, "image/svg+xml");
+                    const root = parsed.documentElement;
+                    const allowedTags = new Set(["svg", "g", "path", "circle", "rect", "line", "polyline", "polygon", "ellipse", "defs", "linearGradient", "radialGradient", "stop"]);
+                    const allowedAttrs = new Set(["xmlns", "viewBox", "width", "height", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "d", "points", "fill", "fill-rule", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "opacity", "transform", "offset", "stop-color", "stop-opacity", "id", "gradientUnits", "gradientTransform"]);
+                    if (!root || root.localName !== "svg" || parsed.querySelector("parsererror")) throw new Error("SVG dosyası okunamadı.");
+                    const nodes = [root, ...root.querySelectorAll("*")];
+                    for (const node of nodes) {
+                        if (!allowedTags.has(node.localName)) throw new Error("SVG içinde desteklenmeyen veya güvenli olmayan öğe var.");
+                        for (const attr of [...node.attributes]) {
+                            if (!allowedAttrs.has(attr.name) || /url\s*\(|javascript:|data:|https?:|<|>/i.test(attr.value)) throw new Error("SVG içinde güvenli olmayan özellik var.");
+                        }
+                    }
+                    const safeSvg = new XMLSerializer().serializeToString(root);
+                    dataUrl = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(safeSvg)));
+                } else {
+                    dataUrl = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            const img = new Image();
+                            img.onload = () => {
+                                const canvas = document.createElement("canvas");
+                                const scale = Math.min(1, 512 / Math.max(img.width, img.height));
+                                canvas.width = Math.max(1, Math.round(img.width * scale));
+                                canvas.height = Math.max(1, Math.round(img.height * scale));
+                                const ctx = canvas.getContext("2d");
+                                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                resolve(canvas.toDataURL("image/png"));
+                            };
+                            img.onerror = reject;
+                            img.src = reader.result;
+                        };
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+                }
+                settings.logoData = dataUrl;
+                const preview = document.getElementById("setLogoPreview");
+                preview.src = dataUrl;
+                preview.classList.remove("hidden");
+                applySettingsToPoster();
+                showToast("Logo önizlemesi hazır. Kalıcı olması için Ayarları Kaydet'e basın.");
+            } catch (error) {
+                console.error(error);
+                input.value = "";
+                showToast(error.message || "Logo okunamadı.");
+            }
+        }
+
+        function removeAppLogo() {
+            settings.logoData = "";
+            const input = document.getElementById("setLogoFile");
+            const preview = document.getElementById("setLogoPreview");
+            if (input) input.value = "";
+            if (preview) { preview.removeAttribute("src"); preview.classList.add("hidden"); }
+            applySettingsToPoster();
+        }
+
+        async function saveSettings(e) {
+            e.preventDefault();
+            try { await requireAdmin();
+            settings.appName = document.getElementById("setAppName").value.trim() || "Kurban Takip";
+            const ornamentValue = document.getElementById("setOrnament").value;
+            const fontValue = document.getElementById("setFont").value;
+            if (!ORNAMENT_STYLES.some(item => item.id === ornamentValue)) throw new Error("Geçersiz süsleme seçimi.");
+            if (!POSTER_FONTS.some(item => item.id === fontValue)) throw new Error("Geçersiz yazı tipi seçimi.");
+            settings.ornament = ornamentValue;
+            settings.fontFamily = fontValue;
+            settings.topQuote = document.getElementById("setTopQuote").value.trim();
+            settings.bottomQuote = document.getElementById("setBottomQuote").value.trim();
+            settings.title = document.getElementById("setTitle").value.trim();
+            settings.subtitle = document.getElementById("setSubtitle").value.trim();
+            settings.org = document.getElementById("setOrg").value.trim();
+            settings.iban = document.getElementById("setIban").value.trim();
+            settings.payPrice = Number(document.getElementById("setPayPrice").value) || 1000;
+            settings.hissePrice = Number(document.getElementById("setHissePrice").value) || 18000;
+            settings.showPayPrice = document.getElementById("setShowPayPrice").checked;
+            settings.showHissePrice = document.getElementById("setShowHissePrice").checked;
+            settings.colCount = Math.min(15, Math.max(1, Number(document.getElementById("setColCount").value) || 7));
+            settings.colHeaderFontSize = Math.min(40, Math.max(8, Number(document.getElementById("setColHeaderFontSize").value) || 16));
+            settings.rowCount = Math.min(50, Math.max(1, Number(document.getElementById("setRowCount").value) || 18));
+            settings.colHeaders = {};
+            document.querySelectorAll(".col-header-input").forEach(inp => {
+                settings.colHeaders[inp.dataset.colIdx] = inp.value.trim();
+            });
+            const { error } = await db.from("kurban_ayarlar").upsert({ id: 1, ayarlar: settings, updated_at: new Date().toISOString() }, { onConflict: "id" });
+            if (error) throw error;
+            applySettingsToPoster();
+            renderGrid();
+            showToast("Ayarlar buluta kaydedildi.");
+            } catch (error) { dbError(error, "Ayarlar kaydedilemedi."); }
+        }
+
+        function copyText(text, okMsg) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            const copied = document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast(copied ? okMsg : "Kopyalama başarısız. Metni elle seçip kopyalayın.");
+        }
+
+        function copyIban() {
+            copyText(settings.iban, "IBAN kopyalandı.");
+        }
+
+        function copySupabaseSQL() {
+            const note = "Bu HTML dosyası veritabanı tablolarını oluşturmaz. Supabase SQL Editor bölümünde kurban-hisse-supabase.sql kurulum betiği çalıştırılmalıdır. RLS politikaları etkin olmalıdır.";
+            copyText(note, "SQL kurulum bilgisi kopyalandı.");
+        }
+
+        // JPG İNDİRME VE PAYLAŞMA
+        async function createPosterBlob() {
+            if (typeof window.html2canvas !== "function") throw new Error("Görsel oluşturma kütüphanesi yüklenemedi.");
+            if (document.fonts && document.fonts.ready) await document.fonts.ready;
+            const poster = document.getElementById("posterContainer");
+            const canvas = await html2canvas(poster, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: "#ffffff",
+                foreignObjectRendering: false,
+                onclone: (doc) => {
+                    const clonedPoster = doc.getElementById("posterContainer");
+                    if (clonedPoster) {
+                        clonedPoster.classList.add("poster-export-mode");
+                        clonedPoster.style.width = "1080px";
+                        clonedPoster.style.maxWidth = "none";
+                        clonedPoster.style.boxShadow = "none";
+                    }
+                    const sc = doc.querySelector(".grid-scroll-container");
+                    if (sc) sc.style.overflow = "visible";
+                    doc.querySelectorAll(".no-print").forEach(el => el.style.display = "none");
+
+                    // Başlık ile yeşil şerit arasında net boşluk bırak
+                    const titleEl = doc.getElementById("displayTitle");
+                    if (titleEl) {
+                        titleEl.style.marginBottom = "18px";
+                        titleEl.style.lineHeight = "1.2";
+                    }
+
+                    // Yeşil şerit alt başlığını kesin görünür ve dikey ortalı yap
+                    const bannerEl = doc.querySelector(".poster-banner");
+                    if (bannerEl) {
+                        bannerEl.style.display = "inline-block";
+                        bannerEl.style.textAlign = "center";
+                        bannerEl.style.padding = "8px 32px 14px 32px";
+                        bannerEl.style.height = "auto";
+                        bannerEl.style.lineHeight = "1.2";
+                        bannerEl.style.position = "relative";
+                        bannerEl.style.zIndex = "20";
+                    }
+                    const subEl = doc.getElementById("displaySubtitle");
+                    if (subEl) {
+                        subEl.style.display = "inline-block";
+                        subEl.style.color = "#ffffff";
+                        subEl.style.opacity = "1";
+                        subEl.style.visibility = "visible";
+                        subEl.style.lineHeight = "1.2";
+                        subEl.style.margin = "0";
+                        subEl.style.padding = "0";
+                        subEl.style.position = "relative";
+                        subEl.style.top = "-4px";
+                    }
+
+                    // Sütun başlıkları ve kutucuk içi yazıları html2canvas ofsetini telafi et
+                    doc.querySelectorAll(".col-header").forEach(el => {
+                        el.style.display = "block";
+                        el.style.textAlign = "center";
+                        el.style.height = "30px";
+                        el.style.lineHeight = "20px";
+                        el.style.padding = "0px 4px 12px 4px";
+                        el.style.boxSizing = "border-box";
+                    });
+                    doc.querySelectorAll(".cell-box").forEach(el => {
+                        el.style.display = "block";
+                        el.style.textAlign = "center";
+                        el.style.height = "28px";
+                        el.style.lineHeight = "18px";
+                        el.style.padding = "0px 6px 12px 6px";
+                        el.style.boxSizing = "border-box";
+                        el.querySelectorAll("span").forEach(sp => {
+                            sp.style.display = "inline-block";
+                            sp.style.overflow = "visible";
+                            sp.style.lineHeight = "18px";
+                            sp.style.margin = "0";
+                            sp.style.padding = "0";
+                            sp.style.position = "relative";
+                            sp.style.top = "-3px";
+                        });
+                    });
+                    doc.querySelectorAll(".price-pill").forEach(el => {
+                        el.style.display = "inline-flex";
+                        el.style.alignItems = "center";
+                        el.style.justifyContent = "center";
+                        el.style.height = "42px";
+                        el.style.padding = "0px 22px 14px 22px";
+                        el.style.boxSizing = "border-box";
+                        el.querySelectorAll("span").forEach(sp => {
+                            sp.style.display = "inline-block";
+                            sp.style.lineHeight = "1";
+                            sp.style.margin = "0";
+                            sp.style.padding = "0";
+                            sp.style.position = "relative";
+                            sp.style.top = "-4px";
+                        });
+                    });
+                }
+            });
+            return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("JPG dosyası oluşturulamadı.")), "image/jpeg", 0.95));
+        }
+
+        async function downloadPosterJPG() {
+            try {
+                showToast("JPG hazırlanıyor...");
+                const blob = await createPosterBlob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "kurban-hisse-tablosu.jpg";
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast("JPG indirildi.");
+            } catch (err) {
+                console.error(err);
+                showToast("JPG oluşturulurken hata oluştu.");
+            }
+        }
+
+        async function sharePoster() {
+            try {
+                const blob = await createPosterBlob();
+                const file = new File([blob], "kurban-hisse-tablosu.jpg", { type: "image/jpeg" });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: settings.title,
+                        text: `${settings.org}\nIBAN: ${settings.iban}`,
+                        files: [file]
+                    });
+                } else {
+                    downloadPosterJPG();
+                }
+            } catch (e) {
+                console.error(e);
+                showToast(e?.message || "Paylaşım tamamlanamadı.");
+            }
+        }
+        window.addEventListener("DOMContentLoaded", async () => {
+            applySettingsToPoster(); renderGrid();
+            if (db) db.auth.onAuthStateChange((_event, _session) => { setTimeout(() => loadState(), 0); });
+            await loadState();
+            // Diğer cihazlardaki değişiklikleri açık ekranlara da yansıt.
+            window.setInterval(async () => {
+                if (document.hidden || !db) return;
+                try {
+                    const [{ data: setRow, error: setErr }, { data: rows, error: rowsErr }] = await Promise.all([
+                        db.from("kurban_ayarlar").select("ayarlar").eq("id", 1).maybeSingle(),
+                        db.from("kurban_paylari_public_safe").select("hucre_anahtari,hisse_no,hisse_adi,sira_no,ad_soyad")
+                    ]);
+                    if (setErr) throw setErr; if (rowsErr) throw rowsErr;
+                    if (setRow?.ayarlar) settings = { ...settings, ...setRow.ayarlar };
+                    gridData = {}; (rows || []).forEach(row => { gridData[row.hucre_anahtari] = { name: row.ad_soyad, paid: false }; });
+                    if (isAdmin) await loadAdminData(); else renderGrid();
+                    applySettingsToPoster(); renderGrid();
+                } catch (error) { console.warn("Arka plan senkronizasyonu başarısız:", error); }
+            }, 15000);
+        });
+    </script>
+</body>
+</html>
