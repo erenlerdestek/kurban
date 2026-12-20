@@ -48,18 +48,41 @@
             background: linear-gradient(180deg, var(--p-primary), var(--p-primary-dark));
             border: 1px solid var(--p-accent);
             white-space: normal !important;
+            overflow: visible;
+            text-overflow: clip;
             overflow-wrap: anywhere;
             word-break: normal;
             line-height: 1.2;
             font-size: var(--col-header-font-size, 14px) !important;
             min-width: 0;
-            height: 3.4rem;
+            height: auto;
             min-height: 3.4rem;
             padding: .35rem .2rem;
             text-align: center;
             display: flex;
             align-items: center;
             justify-content: center;
+        }
+        #posterGrid .cell-box {
+            align-self: stretch;
+            min-width: 0;
+            width: 100%;
+            height: auto;
+            min-height: 1.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: center;
+            white-space: normal;
+        }
+        #posterGrid .cell-box > span:first-child {
+            display: block;
+            flex: 0 0 100%;
+            width: 100%;
+            min-width: 0;
+            white-space: normal !important;
+            overflow-wrap: anywhere;
+            word-break: normal;
+            text-align: center;
         }
         .cell-box {
             border: 1px solid var(--p-cell-border);
@@ -122,7 +145,7 @@
             #posterContainer:not(.poster-export-mode) #posterGrid { min-width: 680px !important; gap: .4rem !important; }
             .poster-col-wrap { min-width: 0; }
             .poster-col-wrap .cell-box { min-height: 34px; height: auto; padding: .35rem .25rem; font-size: 11px; }
-            .poster-col-wrap .col-header { min-height: 3.4rem; height: 3.4rem; padding: .3rem .15rem; white-space: normal !important; overflow-wrap: anywhere; line-height: 1.2; }
+            .poster-col-wrap .col-header { min-height: 3.4rem; height: auto; padding: .3rem .15rem; white-space: normal !important; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.2; }
             .grid-scroll-container { overflow-x: auto; }
             #adminPanelModal { padding: .35rem !important; align-items: stretch; }
             #adminPanelModal > div { width: 100%; max-height: 98dvh; border-radius: 1rem; }
@@ -730,24 +753,26 @@
             if (!container) return;
             const cols = Number(settings.colCount) || 7;
             const rows = Number(settings.rowCount) || 18;
-            // Sütun genişlikleri eşit ve sabit kalır; uzun başlıklar aşağı doğru satırlara sarılır.
+            // Satır bazlı grid: her satırın yüksekliği o satırdaki en uzun yazıya göre belirlenir; satırdaki tüm hücreler aynı yüksekliği alır. Sütun genişlikleri sabittir.
             container.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+            container.style.gridAutoRows = "auto";
+            container.style.alignItems = "stretch";
             let html = "";
             for (let c = 1; c <= cols; c++) {
-                html += `<div class="poster-col-wrap flex flex-col gap-1 min-w-0">
-                    <div class="col-header font-poster text-center text-white font-bold rounded-t-lg flex items-center justify-center min-h-10 h-auto px-1 py-2 text-xs sm:text-sm leading-tight whitespace-normal break-words">${escapeHTML(getColHeader(c))}</div>`;
-                for (let r = 1; r <= rows; r++) {
+                html += `<div class="col-header font-poster text-center text-white font-bold rounded-t-lg flex items-center justify-center px-1 py-2 text-xs sm:text-sm leading-tight">${escapeHTML(getColHeader(c))}</div>`;
+            }
+            for (let r = 1; r <= rows; r++) {
+                for (let c = 1; c <= cols; c++) {
                     const key = `${c}-${r}`;
                     const cell = gridData[key];
                     const name = cell ? cell.name : "";
                     const paidClass = (cell && cell.paid && settings.showPaidOnPoster) ? "!bg-emerald-50 !border-emerald-500" : "";
                     const checkMark = (cell && cell.paid && settings.showPaidOnPoster) ? `<span class="text-emerald-600 ml-1 text-[10px]">✓</span>` : "";
                     html += `<button type="button" onclick="handleCellClick(${c}, ${r})"
-                        class="cell-box w-full min-h-7 h-auto rounded-full flex items-center justify-center px-2 py-1 text-[10px] sm:text-xs font-semibold text-slate-800 hover:brightness-95 transition leading-tight whitespace-normal break-words ${paidClass}">
+                        class="cell-box w-full min-h-7 self-stretch rounded-full flex items-center justify-center px-2 py-1 text-[10px] sm:text-xs font-semibold text-slate-800 hover:brightness-95 transition leading-tight whitespace-normal break-words ${paidClass}">
                         <span class="min-w-0 whitespace-normal break-words">${escapeHTML(name)}</span>${checkMark}
                     </button>`;
                 }
-                html += `</div>`;
             }
             container.innerHTML = html;
         }
@@ -1305,19 +1330,26 @@
 
                     // Sütun başlıkları ve kutucuk içi yazıları html2canvas ofsetini telafi et
                     doc.querySelectorAll(".col-header").forEach(el => {
-                        el.style.display = "block";
+                        el.style.display = "flex";
+                        el.style.alignItems = "center";
+                        el.style.justifyContent = "center";
                         el.style.textAlign = "center";
-                        el.style.height = "30px";
-                        el.style.lineHeight = "20px";
-                        el.style.padding = "0px 4px 12px 4px";
+                        el.style.height = "auto";
+                        el.style.minHeight = "54px";
+                        el.style.whiteSpace = "normal";
+                        el.style.overflow = "visible";
+                        el.style.overflowWrap = "anywhere";
+                        el.style.lineHeight = "1.2";
+                        el.style.padding = "6px 4px";
                         el.style.boxSizing = "border-box";
                     });
                     doc.querySelectorAll(".cell-box").forEach(el => {
                         el.style.display = "block";
                         el.style.textAlign = "center";
-                        el.style.height = "28px";
-                        el.style.lineHeight = "18px";
-                        el.style.padding = "0px 6px 12px 6px";
+                        el.style.height = "auto";
+                        el.style.minHeight = "28px";
+                        el.style.lineHeight = "1.2";
+                        el.style.padding = "4px 6px";
                         el.style.boxSizing = "border-box";
                         el.querySelectorAll("span").forEach(sp => {
                             sp.style.display = "inline-block";
